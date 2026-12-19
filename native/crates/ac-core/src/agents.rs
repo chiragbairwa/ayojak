@@ -2,6 +2,7 @@
 
 pub mod claude;
 pub mod codex;
+pub mod opencode;
 pub mod types;
 
 use std::collections::BTreeMap;
@@ -12,8 +13,8 @@ use serde_json::Value;
 use crate::types::Worker;
 use types::AgentAdapter;
 
-/// The adapters by id, in the order claude, codex.
-pub static ADAPTERS: [&dyn AgentAdapter; 2] = [&claude::Claude, &codex::Codex];
+/// The adapters by id, in the order claude, codex, opencode.
+pub static ADAPTERS: [&dyn AgentAdapter; 3] = [&claude::Claude, &codex::Codex, &opencode::Opencode];
 
 /// The adapter with this id, or `None`.
 pub fn adapter_by_id(id: &str) -> Option<&'static dyn AgentAdapter> {

@@ -2,9 +2,10 @@ import type { Worker } from '../types';
 import type { AgentAdapter } from './types';
 import { claude } from './claude';
 import { codex } from './codex';
+import { opencode } from './opencode';
 
 /** The adapters by id. */
-export const ADAPTERS: Record<string, AgentAdapter> = { claude, codex };
+export const ADAPTERS: Record<string, AgentAdapter> = { claude, codex, opencode };
 
 /** Check the agent id and the options of a new worker. A missing agent means claude. */
 export function validateAgent(agent: string | undefined, options: unknown): { agent?: string; options: Record<string, string> } {

@@ -2,7 +2,7 @@
 
 ## Project structure
 
-Ayojak has a Bun/TypeScript CLI and server in `src/`. Agent-specific adapters live in `src/agents/`. Edit browser behavior, HTML, and CSS in `web/`. The Electrobun desktop wrapper has its own source and assets in `desktop/src/` and `desktop/assets/`. The separate Rust/GPUI application is a Cargo workspace under `native/`, with implementation crates in `native/crates/`.
+Ayojak has a Bun/TypeScript CLI and server in `src/`. Agent-specific adapters (Claude, Codex, OpenCode) live in `src/agents/`, with ports in `native/crates/ac-core/src/agents/`. Edit browser behavior, HTML, and CSS in `web/`. The Electrobun desktop wrapper has its own source and assets in `desktop/src/` and `desktop/assets/`. The separate Rust/GPUI application is a Cargo workspace under `native/`, with implementation crates in `native/crates/`.
 
 ## Development commands
 

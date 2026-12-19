@@ -10,7 +10,7 @@ const ADVISOR_SPECS: Record<string, { description: string; input: z.ZodRawShape 
   list_workers: { description: 'List all workers with status, task, repo, connections and open needs.', input: {} },
   read_worker: { description: 'Read the last lines of a worker terminal screen.', input: { id: z.string(), lines: z.number().int().optional() } },
   send_to_worker: { description: 'Type a message or task into a worker. It waits in a queue if the worker is busy with the user.', input: { id: z.string(), text: z.string() } },
-  spawn_worker: { description: 'Start a new worker (agent: claude by default, or codex) in a repo (name or path), optionally in a new git worktree branch cut from worktree_base (default: the current branch).', input: { name: z.string(), repo: z.string(), worktree_branch: z.string().optional(), worktree_base: z.string().optional(), template: z.string().optional(), agent: z.string().optional(), options: z.record(z.string(), z.string()).optional() } },
+  spawn_worker: { description: 'Start a new worker (agent: claude by default, or codex or opencode) in a repo (name or path), optionally in a new git worktree branch cut from worktree_base (default: the current branch).', input: { name: z.string(), repo: z.string(), worktree_branch: z.string().optional(), worktree_base: z.string().optional(), template: z.string().optional(), agent: z.string().optional(), options: z.record(z.string(), z.string()).optional() } },
   stop_worker: { description: 'Stop a worker session.', input: { id: z.string() } },
   interrupt_worker: { description: 'Interrupt what a worker is doing (Escape).', input: { id: z.string() } },
   connect: { description: 'Let two workers message each other.', input: { a: z.string(), b: z.string() } },
@@ -37,7 +37,7 @@ export type CallTool = (tool: string, args: unknown) => Promise<ToolReply>;
 
 /** The MCP server for one role. `call` runs a tool: in-process (HTTP) or through the API (stdio). */
 export function buildMcpServer(role: Role, call: CallTool): McpServer {
-  const server = new McpServer({ name: 'ayojak', version: '1.0.0' });
+  const server = new McpServer({ name: 'ayojak', version: '1.1.0' });
   const specs = SPECS_BY_ROLE[role];
   for (const [tool, spec] of Object.entries(specs)) {
     server.registerTool(tool, { description: spec.description, inputSchema: spec.input }, async (args: unknown) => {

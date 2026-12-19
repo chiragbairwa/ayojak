@@ -526,7 +526,10 @@ async fn spawn_worker_unknown_agent_error_lists_known_ids() {
             json!({"name": "X", "repo": "Acme.Atlas", "agent": "nope"}),
         )
         .await;
-    assert_eq!(r, err("unknown agent: nope (known: claude, codex)"));
+    assert_eq!(
+        r,
+        err("unknown agent: nope (known: claude, codex, opencode)")
+    );
 }
 
 #[tokio::test(start_paused = true)]

@@ -157,7 +157,7 @@ pub struct AgentChoice {
 }
 
 /// The agents with `caps.advisor`, in API order.
-pub const REVIEWER_AGENTS: [AgentChoice; 2] = [
+pub const REVIEWER_AGENTS: [AgentChoice; 3] = [
     AgentChoice {
         id: "claude",
         icon: "✻",
@@ -167,6 +167,11 @@ pub const REVIEWER_AGENTS: [AgentChoice; 2] = [
         id: "codex",
         icon: "◎",
         label: "Codex",
+    },
+    AgentChoice {
+        id: "opencode",
+        icon: "◐",
+        label: "OpenCode",
     },
 ];
 

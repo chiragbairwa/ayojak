@@ -215,7 +215,7 @@ fn role_str(r: Role) -> &'static str {
 }
 
 /// Write a file that only the owner can read (mode 0600 on Unix, as for a new file in TypeScript).
-fn write_private(path: &Path, text: &str) -> Result<()> {
+pub(crate) fn write_private(path: &Path, text: &str) -> Result<()> {
     let mut oo = fs::OpenOptions::new();
     oo.write(true).create(true).truncate(true);
     #[cfg(unix)]

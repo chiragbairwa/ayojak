@@ -52,7 +52,15 @@ async fn run_doctor_returns_the_six_named_checks_with_boolean_ok() {
     let checks = run_doctor(None, 0, o).await;
     assert_eq!(
         names(&checks),
-        ["bun", "tmux", "claude", "codex", "config-dir", "port"]
+        [
+            "bun",
+            "tmux",
+            "claude",
+            "codex",
+            "opencode",
+            "config-dir",
+            "port"
+        ]
     );
 }
 

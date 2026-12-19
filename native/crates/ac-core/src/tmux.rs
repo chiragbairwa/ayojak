@@ -284,9 +284,9 @@ impl TmuxApi for Tmux {
     }
 
     async fn list(&self) -> Result<Vec<String>> {
-        let out = self
-            .run(&["list-sessions", "-F", "#{session_name}"], true, None)
-            .await?;
+        // "#S" is the short form of "#{session_name}". The MSYS runtime on Windows
+        // strips the braces from an argument, and then tmux prints the format text.
+        let out = self.run(&["list-sessions", "-F", "#S"], true, None).await?;
         Ok(out
             .split('\n')
             .filter(|s| !s.is_empty())

@@ -80,7 +80,9 @@ export class Tmux {
   }
 
   async list(): Promise<string[]> {
-    const out = await this.run(['list-sessions', '-F', '#{session_name}'], true);
+    // '#S' is the short form of '#{session_name}'. The MSYS runtime on Windows
+    // strips the braces from an argument, and then tmux prints the format text.
+    const out = await this.run(['list-sessions', '-F', '#S'], true);
     return out.split('\n').filter(Boolean);
   }
 

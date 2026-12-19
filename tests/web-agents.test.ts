@@ -8,7 +8,7 @@ describe('web agents', () => {
     const bad: string[] = [];
     for (const f of readdirSync(dir)) {
       const text = readFileSync(join(dir, f), 'utf8');
-      if (/['"`](claude|codex)['"`]/.test(text)) bad.push(f);
+      if (/['"`](claude|codex|opencode)['"`]/.test(text)) bad.push(f);
     }
     expect(bad).toEqual([]);
   });

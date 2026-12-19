@@ -635,7 +635,7 @@ fn advisor_specs() -> Vec<ToolSpec> {
         ),
         spec(
             "spawn_worker",
-            "Start a new worker (agent: claude by default, or codex) in a repo (name or path), optionally in a new git worktree branch cut from worktree_base (default: the current branch).",
+            "Start a new worker (agent: claude by default, or codex or opencode) in a repo (name or path), optionally in a new git worktree branch cut from worktree_base (default: the current branch).",
             &[
                 ("name", Str, true),
                 ("repo", Str, true),

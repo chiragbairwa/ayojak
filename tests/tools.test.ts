@@ -174,7 +174,7 @@ describe('agents in tools', () => {
   });
   test('spawn_worker unknown agent → error lists known ids', async () => {
     const r = await call('advisor', 'spawn_worker', { name: 'X', repo: 'Acme.Atlas', agent: 'nope' });
-    expect(r).toEqual({ ok: false, error: 'unknown agent: nope (known: claude, codex)' });
+    expect(r).toEqual({ ok: false, error: 'unknown agent: nope (known: claude, codex, opencode)' });
   });
   test('spawn_worker bad option → error', async () => {
     const r = await call('advisor', 'spawn_worker', { name: 'X', repo: 'Acme.Atlas', agent: 'codex', options: { reasoning: 'max' } });

@@ -7,7 +7,7 @@ import { runDoctor } from '../src/doctor';
 describe('runDoctor', () => {
   test('returns the six named checks with boolean ok', async () => {
     const checks = await runDoctor();
-    expect(checks.map(c => c.name)).toEqual(['bun', 'tmux', 'claude', 'codex', 'config-dir', 'port']);
+    expect(checks.map(c => c.name)).toEqual(['bun', 'tmux', 'claude', 'codex', 'opencode', 'config-dir', 'port']);
     for (const c of checks) expect(typeof c.ok).toBe('boolean');
   });
 

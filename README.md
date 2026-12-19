@@ -21,7 +21,7 @@ Download the app from the [latest release](https://github.com/chiragbairwa/agent
 
 - **tmux.** The sessions run in tmux.
 - **Claude Code.** Install it and log in one time. Run `claude` in a terminal and follow the login steps.
-- **Codex** is optional. You need it only for Codex workers.
+- **Codex** and **OpenCode** are optional. You need them only for Codex or OpenCode workers.
 
 ### Linux: AppImage (any distribution)
 
@@ -210,6 +210,16 @@ ayojak install-launcher   # Linux: add "Ayojak" to the app menu
 - **Trust dialog:** the console marks the folder of the box as trusted for this start. Codex does not ask "Trust this folder?".
 - **No Flow plan steps:** a Codex box shows no checklist steps in Flow. Terminals shows the box as usual.
 - **Resume:** Restart with resume keeps the same Codex conversation.
+
+## OpenCode workers
+
+- **Start one:** in Add Worker, set **Agent** to OpenCode. You can set a model (`provider/model`) and an OpenCode agent. The API takes `POST /api/workers` with `agent: "opencode"` and `options`.
+- **How it connects:** the console writes a small OpenCode plugin into the session folder and passes it, and the console MCP server, through an `opencode.json` config file (`OPENCODE_CONFIG`). Your project and global `opencode.jsonc` files are still read.
+- **Guard:** OpenCode has no hook settings file, so the plugin posts the events and enforces the guard before each tool runs. When the console does not answer, the tool does not run (fail closed).
+- **Permissions:** the session runs with every permission allowed, as Codex runs without a sandbox. The console guard is the only gate for guarded commands, such as `git push`.
+- **Which version:** OpenCode 2 runs in a private server (`--standalone`), so the inline config applies. OpenCode 1 starts as before; it has no such flag. The console checks `opencode --version`.
+- **No Flow plan steps:** an OpenCode worker shows no checklist steps in Flow. Terminals shows the box as usual.
+- **Resume:** Restart with resume keeps the same OpenCode conversation.
 
 ## Desktop app (optional)
 

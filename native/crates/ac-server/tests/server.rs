@@ -518,12 +518,12 @@ async fn server_auth_the_cookie_authorises_api_calls() {
 // ---------- server API ----------
 
 #[tokio::test]
-async fn server_api_get_api_agents_lists_claude_then_codex_with_caps_and_options() {
+async fn server_api_get_api_agents_lists_claude_then_codex_then_opencode_with_caps_and_options() {
     let c = setup().await;
     let a = get(&c.base, "/api/agents", &[AUTH]).await.json();
     let a = a.as_array().unwrap();
     let ids: Vec<&str> = a.iter().map(|x| x["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, ["claude", "codex"]);
+    assert_eq!(ids, ["claude", "codex", "opencode"]);
     let keys: Vec<&String> = a[1].as_object().unwrap().keys().collect();
     assert_eq!(keys, ["id", "label", "icon", "color", "caps", "options"]);
     assert_eq!(a[1]["caps"]["guard"], true);

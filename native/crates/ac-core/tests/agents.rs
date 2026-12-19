@@ -205,7 +205,7 @@ fn validate_agent_rules() {
         .err()
         .unwrap()
         .to_string();
-    assert_eq!(e, "unknown agent: nope (known: claude, codex)");
+    assert_eq!(e, "unknown agent: nope (known: claude, codex, opencode)");
     let ok = validate_agent(
         Some("codex"),
         Some(&json!({ "model": "m", "reasoning": "high" })),
@@ -261,7 +261,7 @@ fn web_dir() -> std::path::PathBuf {
 
 #[test]
 fn web_has_no_agent_id_literal() {
-    let re = regex::Regex::new(r#"['"`](claude|codex)['"`]"#).unwrap();
+    let re = regex::Regex::new(r#"['"`](claude|codex|opencode)['"`]"#).unwrap();
     let mut bad = Vec::new();
     for f in std::fs::read_dir(web_dir()).unwrap() {
         let f = f.unwrap();

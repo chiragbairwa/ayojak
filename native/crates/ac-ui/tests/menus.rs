@@ -139,7 +139,7 @@ fn requests() {
 #[test]
 fn reviewer_picker() {
     let ids: Vec<_> = REVIEWER_AGENTS.iter().map(|a| a.id).collect();
-    assert_eq!(ids, ["claude", "codex"]);
+    assert_eq!(ids, ["claude", "codex", "opencode"]);
     assert_eq!(
         add_reviewer_request("codex"),
         ("/api/reviewer".to_string(), json!({"agent": "codex"}))
