@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayojak — Stop juggling terminals. Your fleet, on one canvas.</title>
+<meta name="description" content="Ayojak is a local canvas for coding agents: one advisor, workers in tmux, guarded pushes. Claude Code, Codex and OpenCode on one canvas. Windows, macOS and Linux.">
+<meta name="theme-color" content="#3b6ef5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ayojak — Your fleet, on one canvas">
+<meta property="og:description" content="One advisor. Workers in tmux. Guarded pushes. A local canvas for Claude Code, Codex and OpenCode.">
+<meta property="og:image" content="assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ayojak — Your fleet, on one canvas">
+<meta name="twitter:description" content="One advisor. Workers in tmux. Guarded pushes. A local canvas for Claude Code, Codex and OpenCode.">
+<meta name="twitter:image" content="assets/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-256.png">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Apply a saved theme before paint, so there is no flash. Auto is the default.
+  try { const t = localStorage.getItem('ayojak-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap navin">
+    <a class="brand" href="#top">
+      <img src="assets/logo.svg" alt="" width="24" height="24">
+      <span>Ayojak</span>
+    </a>
+    <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="Menu">
+      <span></span><span></span>
+    </button>
+    <div class="navlinks" id="navLinks">
+      <a href="#screens">Screens</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#guard">Guard</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <button class="themebtn" id="themeBtn" type="button" title="Theme: follow the system, light, or dark">Theme: Auto</button>
+    <a class="btn btnsm" href="https://github.com/chiragbairwa/agent-console/releases/latest">Download</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="hero" id="top">
+  <div class="heroglow" aria-hidden="true"></div>
+  <div class="wrap heroin">
+    <span class="pill"><span class="livedot"></span> YOUR AGENTS · YOUR MACHINES · YOUR CALL</span>
+    <h1>Stop juggling terminals.<br><span class="grad">Your fleet, on one canvas.</span></h1>
+    <p class="lead">One <b>advisor</b> talks to you and coordinates the fleet. Every worker is a live <b>tmux</b> terminal running <b>Claude Code</b>, <b>Codex</b> or <b>OpenCode</b> — and guarded pushes wait for your call.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/chiragbairwa/agent-console/releases/latest">Get it free <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="micro">Local only (127.0.0.1) · Your own agent logins · Windows · macOS · Linux · <code>ayojak doctor</code> checks setup</p>
+  </div>
+
+  <div class="stage" id="screens">
+    <div class="shotwrap">
+      <div class="shot" id="shot">
+        <div class="shotbar">
+          <span class="mac r"></span><span class="mac y"></span><span class="mac g"></span>
+          <b>Ayojak</b><span class="url">127.0.0.1:7878</span><span class="live">● live</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="App views">
+          <button class="tab on" id="tab-canvas" role="tab" aria-selected="true" aria-controls="panel-canvas" tabindex="0">Canvas</button>
+          <button class="tab" id="tab-flow" role="tab" aria-selected="false" aria-controls="panel-flow" tabindex="-1">Flow</button>
+          <button class="tab" id="tab-needs" role="tab" aria-selected="false" aria-controls="panel-needs" tabindex="-1">Needs You</button>
+          <button class="tab" id="tab-focus" role="tab" aria-selected="false" aria-controls="panel-focus" tabindex="-1">Focus + Files</button>
+          <span class="tabcount" id="tabCount">01 / 04</span>
+        </div>
+        <div class="slides" id="slides">
+
+          <!-- 1 · CANVAS -->
+          <section class="slide on" id="panel-canvas" role="tabpanel" aria-labelledby="tab-canvas">
+            <div class="aw" role="group" aria-label="The Ayojak canvas: an Advisor box connected to api-worker, ui-worker and docs-worker boxes, with the Needs You sidebar open.">
+              <div class="aw-top">
+                <span class="aw-logo">Ayojak</span><span class="aw-ver">v1.1.0</span><span class="aw-conn">● connected</span>
+                <span class="aw-seg"><b>Terminals</b><span>Flow</span></span>
+                <span class="aw-tb">Theme: Auto</span><span class="aw-tb">Hosts</span><span class="aw-tb">Fit All</span>
+                <span class="aw-tb hidem">Auto Layout</span><span class="aw-tb hidem">Group by Host</span><span class="aw-tb hides">Select All</span><span class="aw-tb danger hides">Stop All</span>
+                <span class="aw-legend hides"><i></i>advisor link <i class="y"></i>your link <i class="t"></i>talking now</span>
+              </div>
+              <div class="aw-main">
+                <div class="aw-cv">
+                  <svg class="aw-wires" aria-hidden="true">
+                    <path id="wire1" class="aww" data-a="0" data-b="1"/>
+                    <path id="wire2" class="aww you w-ui" data-a="0" data-b="2"/>
+                    <path id="wire3" class="aww w-docs" data-a="0" data-b="3"/>
+                    <path class="aww talk" data-a="0" data-b="1"/>
+                    <circle r="4" class="pulse"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#wire1"/></animateMotion></circle>
+                    <circle r="4" class="pulse p p-ui"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#wire2"/></animateMotion></circle>
+                  </svg>
+                  <div class="anode adv" style="left:3%;top:21%">
+                    <span class="port"></span>
+                    <div class="nhd"><span class="dot"></span><b>Advisor</b><span class="chip">Claude</span><small>principal</small></div>
+                    <div class="ntask">Coordinate the fleet</div>
+                    <div class="nterm">› ship the auth fix<br><b>✓ spawned api-worker</b><br>› watch Flow <span class="cursor"></span></div>
+                  </div>
+                  <div class="anode" style="right:4%;top:10%">
+                    <span class="port"></span>
+                    <div class="nhd"><span class="dot run"></span><b>api-worker</b><span class="chip">Codex</span><span class="badge">1</span></div>
+                    <div class="ntask">acme-api · fix/auth-token</div>
+                    <div class="nterm">$ bun test<br><b>42 pass ✓</b><br>$ git push origin fix/auth-token</div>
+                  </div>
+                  <div class="anode ui" style="right:4%;top:53%">
+                    <span class="port"></span>
+                    <div class="nhd"><span class="dot"></span><b>ui-worker</b><span class="chip">OpenCode</span></div>
+                    <div class="ntask">landing · feat/hero</div>
+                    <div class="nterm">building hero…<br><b>✓ preview in Files</b></div>
+                  </div>
+                  <div class="anode docs" style="left:32%;top:73%">
+                    <span class="port"></span>
+                    <div class="nhd"><span class="dot"></span><b>docs-worker</b><span class="chip">Claude</span><span class="hostb">studio-mini</span></div>
+                    <div class="ntask">ayojak-docs · main</div>
+                    <div class="nterm">exporting PDFs… <b>✓</b></div>
+                  </div>
+                  <div class="minimap" aria-hidden="true"><i style="left:8%;top:22%;width:26%;height:16%"></i><i style="left:62%;top:10%;width:24%;height:14%"></i><i style="left:62%;top:52%;width:22%;height:14%"></i><i style="left:34%;top:72%;width:24%;height:14%"></i></div>
+                  <div class="zoom"><span>−</span><b>100%</b><span>+</span></div>
+                </div>
+                <aside class="aw-side">
+                  <div class="sidetitle">Hosts <span class="mini">+ Add Host</span></div>
+                  <div class="hcard"><div class="hrow"><b>workstation</b><span class="hcount">3</span></div><div class="hmeta">local · tunnel 7900</div></div>
+                  <div class="hcard" style="--hc:var(--purple)"><div class="hrow"><b>studio-mini</b><span class="hcount">1</span></div><div class="hmeta">ssh studio-mini · connected</div></div>
+                  <div class="sidetitle">Needs You <span class="aw-count">2</span></div>
+                  <div class="need">
+                    <div><b>api-worker</b> asks to run</div>
+                    <code>git push origin fix/auth-token</code>
+                    <div class="need-acts"><button class="yes js-allow" type="button">Allow</button><button class="no js-deny" type="button">Deny</button><span class="fakebtn">Open</span></div>
+                  </div>
+                  <div class="need soft"><div><b>ui-worker</b> needs permission to write <code>hero.html</code></div></div>
+                  <div class="sidetitle">Add Worker</div>
+                  <div class="aw-add">
+                    <div class="aw-seg agents"><b>Claude</b><span>Codex</span><span>OpenCode</span></div>
+                    <div class="aw-input">Repository…</div>
+                    <div class="aw-input">Name (optional)</div>
+                    <div class="aw-btn">Start Worker</div>
+                  </div>
+                  <div class="sidetitle">Activity</div>
+                  <div class="aw-feed">
+                    <div><time>14:02</time>advisor spawned api-worker</div>
+                    <div><time>14:05</time>guard: git push waits for you</div>
+                    <div><time>14:06</time>ui-worker wrote hero.html</div>
+                  </div>
+                </aside>
+              </div>
+              <div class="aw-cmd"><span class="target">→ Advisor</span><span class="cmdin">Ship the auth fix, then update the landing page…</span><span class="send">Send</span></div>
+            </div>
+          </section>
+
+          <!-- 2 · FLOW -->
+          <section class="slide" id="panel-flow" role="tabpanel" aria-labelledby="tab-flow">
+            <div class="aw" role="group" aria-label="Flow view: KPI cards for running agents, steps done, needs you, longest step and finished, with each worker's step checklist.">
+              <div class="aw-top">
+                <span class="aw-logo">Ayojak</span><span class="aw-ver">v1.1.0</span><span class="aw-conn">● connected</span>
+                <span class="aw-seg"><span>Terminals</span><b>Flow</b></span>
+                <span class="aw-tb">Theme: Auto</span><span class="aw-tb">Hosts</span><span class="aw-tb">Fit All</span>
+                <span class="aw-tb hidem">Auto Layout</span><span class="aw-tb hides">Select All</span>
+                <span class="aw-legend hides"><i></i>advisor link <i class="y"></i>your link <i class="t"></i>talking now</span>
+              </div>
+              <div class="aw-kpis">
+                <div class="kpi"><small>Agents running</small><strong>2</strong><span>of 4</span></div>
+                <div class="kpi"><small>Steps done</small><strong>11</strong></div>
+                <div class="kpi warn"><small>Needs you</small><strong>1</strong></div>
+                <div class="kpi"><small>Longest step</small><strong>2:05</strong><span>api-worker</span></div>
+                <div class="kpi"><small>Finished</small><strong>1</strong></div>
+              </div>
+              <div class="aw-main">
+                <div class="aw-cv flowcv">
+                  <svg class="aw-wires" aria-hidden="true">
+                    <path id="fwire1" class="aww talk" data-a="0" data-b="1"/>
+                    <path id="fwire2" class="aww you" data-a="0" data-b="2"/>
+                    <circle r="4" class="pulse"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#fwire1"/></animateMotion></circle>
+                  </svg>
+                  <div class="anode flowbox adv" style="left:3%;top:6%">
+                    <div class="nhd"><span class="dot"></span><b>Advisor</b><span class="chip">Claude</span><small>coordinating</small></div>
+                    <div class="fbhead"><span class="fbar"><i class="d"></i><i class="d"></i><i class="c"></i><i></i></span><span>3 / 4</span></div>
+                    <div class="fstep done"><span class="mk done">✓</span><span class="ft">Read the three briefs</span><span class="du">0:38</span></div>
+                    <div class="fstep done"><span class="mk done">✓</span><span class="ft">Spawn api-worker + ui-worker</span><span class="du">1:02</span></div>
+                    <div class="fstep cur"><span class="mk cur">▶</span><span class="ft">Watch Flow and unblock</span><span class="du">running</span></div>
+                    <div class="fstep todo"><span class="mk">·</span><span class="ft">Collect results</span><span class="du">next</span></div>
+                  </div>
+                  <div class="anode flowbox" style="left:38%;top:26%">
+                    <div class="nhd"><span class="dot run"></span><b>api-worker</b><span class="chip">Codex</span><small>4 / 6 steps</small></div>
+                    <div class="fbhead"><span class="fbar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i></span><span>4 / 6</span></div>
+                    <div class="fstep done"><span class="mk done">✓</span><span class="ft">Read the failing auth tests</span><span class="du">0:42</span></div>
+                    <div class="fstep done"><span class="mk done">✓</span><span class="ft">Reproduce the token bug</span><span class="du">1:18</span></div>
+                    <div class="fstep done"><span class="mk done">✓</span><span class="ft">Patch <code>routes/auth.ts</code></span><span class="du">2:05</span></div>
+                    <div class="fstep cur"><span class="mk cur">▶</span><span class="ft">Run the full test suite</span><span class="du">running</span></div>
+                    <div class="flive">▶ <b>Bash</b> bun test tests/auth.test.ts</div>
+                    <div class="fstep todo"><span class="mk">·</span><span class="ft">Ask before pushing</span><span class="du">next</span></div>
+                  </div>
+                  <div class="anode flowbox ui" style="right:3%;top:70%">
+                    <div class="nhd"><span class="dot"></span><b>ui-worker</b><span class="chip">OpenCode</span><small>2 / 3 steps</small></div>
+                    <div class="fbhead"><span class="fbar"><i class="d"></i><i class="d"></i><i class="c"></i></span><span>2 / 3</span></div>
+                    <div class="fstep done"><span class="mk done">✓</span><span class="ft">Build the hero section</span><span class="du">0:54</span></div>
+                    <div class="fstep cur"><span class="mk cur">▶</span><span class="ft">Write hero.html</span><span class="du">running</span></div>
+                  </div>
+                </div>
+                <aside class="aw-side">
+                  <div class="sidetitle">Needs You <span class="aw-count">1</span></div>
+                  <div class="need">
+                    <div><b>api-worker</b> asks to run</div>
+                    <code>git push origin fix/auth-token</code>
+                    <div class="need-acts"><button class="yes js-allow" type="button">Allow</button><button class="no js-deny" type="button">Deny</button><span class="fakebtn">Open</span></div>
+                  </div>
+                  <div class="sidetitle">Selection</div>
+                  <div class="aw-empty">api-worker · running · 12m</div>
+                  <div class="sidetitle">Add Worker</div>
+                  <div class="aw-add">
+                    <div class="aw-seg agents"><b>Claude</b><span>Codex</span><span>OpenCode</span></div>
+                    <div class="aw-input">Repository…</div>
+                    <div class="aw-btn">Start Worker</div>
+                  </div>
+                  <div class="sidetitle">Activity</div>
+                  <div class="aw-feed">
+                    <div><time>14:05</time>guard: git push waits for you</div>
+                    <div><time>14:07</time>api-worker: 42 tests pass</div>
+                  </div>
+                </aside>
+              </div>
+              <div class="aw-cmd"><span class="target">→ Advisor</span><span class="cmdin">@api-worker status? Keep going when the suite is green.</span><span class="send">Send</span></div>
+            </div>
+          </section>
+
+          <!-- 3 · NEEDS YOU -->
+          <section class="slide" id="panel-needs" role="tabpanel" aria-labelledby="tab-needs">
+            <div class="aw needs" role="group" aria-label="Needs You: a guarded git push with Allow and Deny buttons, a permission prompt and an advisor question.">
+              <div class="aw-top">
+                <span class="aw-logo">Ayojak</span><span class="aw-ver">v1.1.0</span><span class="aw-conn">● connected</span>
+                <span class="aw-seg"><b>Terminals</b><span>Flow</span></span>
+                <span class="aw-tb">Theme: Auto</span><span class="aw-tb">Hosts</span><span class="aw-tb">Fit All</span>
+                <span class="aw-tb hidem">Auto Layout</span><span class="aw-tb hides">Select All</span>
+                <span class="aw-legend hides"><i></i>advisor link <i class="y"></i>your link <i class="t"></i>talking now</span>
+              </div>
+              <div class="aw-main">
+                <div class="aw-cv dim">
+                  <svg class="aw-wires" aria-hidden="true">
+                    <path class="aww" data-a="0" data-b="1"/>
+                    <path class="aww you w-ui" data-a="0" data-b="2"/>
+                  </svg>
+                  <div class="anode adv" style="left:3%;top:21%">
+                    <span class="port"></span>
+                    <div class="nhd"><span class="dot"></span><b>Advisor</b><span class="chip">Claude</span><small>principal</small></div>
+                    <div class="ntask">Coordinate the fleet</div>
+                    <div class="nterm">› waiting on api-worker<br><b>1 needs you</b></div>
+                  </div>
+                  <div class="anode" style="right:4%;top:10%">
+                    <span class="port"></span>
+                    <div class="nhd"><span class="dot needs"></span><b>api-worker</b><span class="chip">Codex</span><span class="badge">1</span></div>
+                    <div class="ntask">acme-api · fix/auth-token</div>
+                    <div class="nterm">$ git push origin fix/auth-token<br><span class="warn">⛔ waiting for Allow…</span></div>
+                  </div>
+                  <div class="anode ui" style="right:4%;top:53%">
+                    <span class="port"></span>
+                    <div class="nhd"><span class="dot run"></span><b>ui-worker</b><span class="chip">OpenCode</span></div>
+                    <div class="ntask">landing · feat/hero</div>
+                    <div class="nterm">write hero.html?<br><span class="warn">permission…</span></div>
+                  </div>
+                  <div class="zoom"><span>−</span><b>100%</b><span>+</span></div>
+                </div>
+                <aside class="aw-side needsSide">
+                  <div class="sidetitle">Needs You <span class="aw-count">3</span></div>
+                  <div class="need hot">
+                    <div class="needhd"><b>api-worker</b><span class="badge">guard</span></div>
+                    <div>asks to run</div>
+                    <code>git push origin fix/auth-token</code>
+                    <div class="need-acts"><button class="yes js-allow" type="button">Allow</button><button class="no js-deny" type="button">Deny</button><span class="fakebtn">Open</span></div>
+                    <div class="neednote">Waits 590s by default. Your answer goes back to the agent.</div>
+                  </div>
+                  <div class="need">
+                    <div class="needhd"><b>ui-worker</b><span class="badge soft">permission</span></div>
+                    <div>needs permission to write <code>hero.html</code></div>
+                    <div class="need-acts"><button class="yes js-allow" type="button">Allow</button><button class="no js-deny" type="button">Deny</button></div>
+                  </div>
+                  <div class="need soft">
+                    <div class="needhd"><b>Advisor</b><span class="badge soft">question</span></div>
+                    <div>“The suite is green. Push the branch, or keep the fix local?”</div>
+                    <div class="need-answer"><span class="aw-input">Type an answer…</span><span class="aw-btn">Answer</span></div>
+                  </div>
+                  <div class="aw-status" id="needStatus" role="status">Waiting on you.</div>
+                </aside>
+              </div>
+              <div class="aw-cmd"><span class="target">→ Advisor</span><span class="cmdin">Push it once the tests pass. @api-worker keep the commit message short.</span><span class="send">Send</span></div>
+            </div>
+          </section>
+
+          <!-- 4 · FOCUS + FILES -->
+          <section class="slide" id="panel-focus" role="tabpanel" aria-labelledby="tab-focus">
+            <div class="aw" role="group" aria-label="Focus mode for ui-worker with the Files viewer open: hero.html, NOTES.md, worker-brief.pdf and review.md in the list, and the hero.html preview.">
+              <div class="aw-top">
+                <span class="aw-logo">Ayojak</span><span class="aw-ver">v1.1.0</span><span class="aw-conn">● connected</span>
+                <span class="aw-seg"><b>Terminals</b><span>Flow</span></span>
+                <span class="aw-tb">Theme: Auto</span><span class="aw-tb">Hosts</span>
+                <span class="aw-legend hides"><i></i>advisor link <i class="y"></i>your link <i class="t"></i>talking now</span>
+              </div>
+              <div class="focus">
+                <div class="fhead">
+                  <span class="aw-tb">◀ Back to Map <kbd>Shift+Esc</kbd></span>
+                  <span class="dot"></span><b class="fname">ui-worker</b><span class="frep">landing · feat/hero</span>
+                  <span class="grow"></span>
+                  <span class="aw-tb on">Files</span><span class="aw-tb">Details</span><span class="aw-tb hidem">Interrupt</span><span class="aw-tb hidem">Open in VS Code</span><span class="aw-tb danger">Stop</span>
+                </div>
+                <div class="viewer">
+                  <div class="vside">
+                    <div class="vhd"><b>Files</b><span class="aw-count">4</span><span class="grow"></span><span class="vage">newest first</span></div>
+                    <div class="vq">Filter files…</div>
+                    <div class="vlist">
+                      <div class="vrow on"><span class="vic">HTML</span><span class="vname">hero.html<small>landing/src</small></span><span class="vage">2m</span></div>
+                      <div class="vrow"><span class="vic md">MD</span><span class="vname">NOTES.md<small>landing</small></span><span class="vage">9m</span></div>
+                      <div class="vrow"><span class="vic pdf">PDF</span><span class="vname">worker-brief.pdf<small>landing/docs</small></span><span class="vage">12m</span></div>
+                      <div class="vrow"><span class="vic md">MD</span><span class="vname">review.md<small>landing</small></span><span class="vage">1h</span></div>
+                    </div>
+                    <div class="vfoot">Only files below the worker's folder. No hidden files. Sandboxed, own origin.</div>
+                  </div>
+                  <div class="vmain">
+                    <div class="vbar"><span class="vpath">landing/src/hero.html</span><span class="grow"></span><span class="aw-tb">Source</span><span class="aw-tb">Open</span></div>
+                    <div class="vframe">
+                      <div class="minihero">
+                        <div class="mininav"><span class="minilogo"></span> Hero<span class="minilinks">Product · Pricing · Docs</span><span class="minibtn">Get started</span></div>
+                        <div class="minihero-body">
+                          <span class="minipill">NEW · v2 IS HERE</span>
+                          <div class="minihead">Ship the whole fleet,<br>not another terminal.</div>
+                          <p>One canvas for every agent, every repo, every machine.</p>
+                          <div class="minicta"><span class="minibtn dark">Start free</span><span class="minibtn ghost">See the demo</span></div>
+                        </div>
+                        <div class="minicards"><i></i><i></i><i></i></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="strip"><span class="thumb on"><span class="dot"></span> ui-worker · terminal</span><span class="thumb"><span class="dot run"></span> api-worker · flow</span><span class="thumb"><span class="dot"></span> Advisor</span></div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+      </div>
+      <p class="caption">Four views, one window. Click a tab to jump; autoplay pauses the moment you touch it.</p>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>YOUR AGENTS. YOUR MACHINES. YOUR CALL. ✦ AYOJAK ✦ CLAUDE CODE ✦ CODEX ✦ OPENCODE ✦ TMUX ✦ SSH WORKERS ✦ GUARDED PUSHES ✦&nbsp;</span>
+    <span>YOUR AGENTS. YOUR MACHINES. YOUR CALL. ✦ AYOJAK ✦ CLAUDE CODE ✦ CODEX ✦ OPENCODE ✦ TMUX ✦ SSH WORKERS ✦ GUARDED PUSHES ✦&nbsp;</span>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <p class="eyebrow reveal">How it works</p>
+    <h2 class="reveal">You → Advisor →<br>the whole fleet.</h2>
+    <p class="sub reveal">Talk once. The line below draws itself as you scroll — work flowing from you, to the advisor, to the workers.</p>
+    <div class="journey reveal">
+      <svg viewBox="0 0 1020 90" aria-hidden="true">
+        <defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#2456e6"/><stop offset=".55" stop-color="#6a4dff"/><stop offset="1" stop-color="#8b3dff"/></linearGradient></defs>
+        <path class="main" id="journeyPath" d="M25 45 C 260 5, 420 85, 510 45 S 780 5, 995 45"/>
+        <circle cx="25" cy="45" r="7" fill="#2456e6"/><circle cx="510" cy="45" r="7" fill="#6a4dff"/><circle cx="995" cy="45" r="7" fill="#8b3dff"/>
+      </svg>
+      <div class="jrow">
+        <div><div class="jc" aria-hidden="true">💬</div><h3>1 · You tell the advisor</h3><p>Plain text, or <code>@name …</code> to message one worker. Press <code>/</code> to jump to the command bar.</p></div>
+        <div><div class="jc" aria-hidden="true">🧭</div><h3>2 · Workers run in parallel</h3><p>Each in its own repo and tmux session — locally, in a worktree, or on a remote host over SSH.</p></div>
+        <div><div class="jc" aria-hidden="true">🛡️</div><h3>3 · You approve what matters</h3><p>Pushes, deploys and gate approvals wait in Needs You for your Allow or Deny.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="tight">
+  <div class="wrap">
+    <p class="eyebrow reveal">Features</p>
+    <h2 class="reveal">Persistent. Guarded.<br>Everywhere your code is.</h2>
+    <p class="sub reveal">Close the window — the work doesn't stop. That's the whole point.</p>
+    <div class="bento">
+      <article class="card reveal">
+        <div class="ic" aria-hidden="true">♾️</div>
+        <h3>Sessions survive the window</h3>
+        <p>Every session lives in tmux. Closing Ayojak does not stop the work; reopen it and the same boxes, terminals and context are there.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic" aria-hidden="true">⇄</div>
+        <h3>Terminals ⇄ Flow</h3>
+        <p>Flip every box with the top-bar switch, or one box with ⇄. Flow shows each agent's steps as done, running and next, with the time per step and fleet KPIs.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic" aria-hidden="true">🛡️</div>
+        <h3>Guard, then Allow or Deny</h3>
+        <p>Pushes, deploys and gate approvals wait in Needs You. Built-in patterns cover <code>git push</code>, <code>terraform apply</code>, <code>az pipelines</code> runs and approvals; add your own with <code>guardPatterns</code>.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic" aria-hidden="true">🖥️</div>
+        <h3>Workers on other machines</h3>
+        <p>Add SSH hosts and their boxes carry a host badge. Ayojak reconnects on its own, and Send to Host moves a branch, a patch and the brief to another machine.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic" aria-hidden="true">📁</div>
+        <h3>Read what they made</h3>
+        <p>Focus a worker and open Files: its <code>.md</code>, <code>.html</code> and <code>.pdf</code> files, newest first, rendered GitHub-style in a sandbox with its own origin.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic" aria-hidden="true">🔒</div>
+        <h3>Three agents, one guard</h3>
+        <p>Claude Code is the default; Codex and OpenCode get the same console tools, the same guard and the same resume. Your logins, your subscriptions.</p>
+      </article>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><b><span data-count="3">0</span></b><span>agent CLIs: Claude · Codex · OpenCode</span></div>
+      <div class="stat"><b>127.0.0.1</b><span>binds locally, never the network</span></div>
+      <div class="stat"><b><span data-count="590">0</span>s</b><span>default guard wait window</span></div>
+      <div class="stat"><b>∞</b><span>tmux sessions keep running</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="guard" class="tight">
+  <div class="wrap">
+    <p class="eyebrow reveal">The guard</p>
+    <h2 class="reveal">Risky commands<br>wait for <span class="green">you</span>.</h2>
+    <div class="guardgrid">
+      <div class="reveal">
+        <p class="sub left">Pushes, deploys and gate approvals pause in Needs You until you Allow or Deny. Codex and OpenCode fail closed: if the console doesn't answer, the command doesn't run.</p>
+        <ul class="guardlist">
+          <li><b>Built in:</b> <code>git push</code>, <code>terraform apply</code>, <code>az pipelines … run</code>, gate approvals.</li>
+          <li><b>Yours:</b> add regexes with <code>guardPatterns</code> in the config.</li>
+          <li><b>Your call:</b> 590 seconds to answer by default (<code>hookTimeoutSec</code>).</li>
+        </ul>
+        <a class="btn light" href="#install">Set your guard patterns <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="guardcard reveal" id="guardDemo">
+        <div class="gc-head"><span class="warnico" aria-hidden="true">⛔</span> guarded command</div>
+        <div class="gc-body">
+          <div class="gc-who"><b>api-worker</b> wants to run</div>
+          <code class="gc-cmd">git push origin fix/auth-token</code>
+          <div class="gc-actions">
+            <button class="yes js-allow" type="button">Allow</button>
+            <button class="no js-deny" type="button">Deny</button>
+            <button class="ghost js-reset" type="button" hidden>Reset</button>
+          </div>
+          <p class="gc-status" role="status">Needs You → your answer is sent back to the agent.</p>
+        </div>
+      </div>
+    </div>
+    <div class="honest reveal">
+      <div><b>Local only.</b> The server listens on <code>127.0.0.1</code>. The agents use your own logins.</div>
+      <div><b>The guard is light.</b> It is a regex on the Bash command text. A push through an alias, a script or <code>sh -c</code> is not caught.</div>
+      <div><b>Not a sandbox.</b> All sessions run as your user. The guard stops mistakes, not a hostile process. Do not run untrusted code in a worker.</div>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="tight">
+  <div class="wrap">
+    <p class="eyebrow reveal">Install</p>
+    <h2 class="reveal">Pick your OS. Go.</h2>
+    <p class="sub reveal">You need tmux and an agent CLI you're already logged into. Download the latest release, then run <code>ayojak doctor</code> if anything is missing.</p>
+    <div class="os">
+      <article class="card os-card reveal">
+        <h3><span aria-hidden="true">🪟</span> Windows</h3>
+        <p>tmux is not native to Windows: install it with MSYS2. The native app is the <code>.msi</code>; the Bun app can also run in WSL with Ubuntu.</p>
+        <pre class="code"><button class="copy" type="button" aria-label="Copy Windows steps">Copy</button><code><span class="c"># 1. Install MSYS2, then in the MSYS2 MSYS shell:</span>
+pacman -Syu
+pacman -S tmux
+tmux -V
+
+<span class="c"># 2. Add C:\msys64\usr\bin to your user PATH</span>
+<span class="c"># 3. Install Ayojak-&lt;version&gt;-windows-x64.msi</span>
+where.exe tmux
+ayojak doctor</code></pre>
+      </article>
+      <article class="card os-card reveal">
+        <h3><span aria-hidden="true">🍎</span> macOS</h3>
+        <p>Apple silicon. Open the <code>.dmg</code>, drag Ayojak to Applications, then give it Full Disk Access once.</p>
+        <pre class="code"><button class="copy" type="button" aria-label="Copy macOS steps">Copy</button><code>brew install tmux
+<span class="c"># open Ayojak-&lt;version&gt;-darwin-arm64.dmg</span>
+xattr -dr com.apple.quarantine \
+  "/Applications/Ayojak.app"
+ayojak doctor</code></pre>
+      </article>
+      <article class="card os-card reveal">
+        <h3><span aria-hidden="true">🐧</span> Linux</h3>
+        <p>Debian/Ubuntu <code>.deb</code>, or the AppImage anywhere. The <code>.deb</code> also installs the <code>ayojak</code> command and menu entry.</p>
+        <pre class="code"><button class="copy" type="button" aria-label="Copy Linux steps">Copy</button><code>sudo apt install tmux
+sudo apt install ~/Downloads/ayojak_&lt;version&gt;_amd64.deb
+
+<span class="c"># or the AppImage:</span>
+chmod +x Ayojak-*-x86_64.AppImage
+./Ayojak-*-x86_64.AppImage
+ayojak doctor</code></pre>
+      </article>
+    </div>
+    <div class="installrow">
+      <div class="card config reveal">
+        <h3>Point it at your code</h3>
+        <p>Set your repositories once in <code>~/.config/ayojak/config.json</code> (on Windows: <code>%USERPROFILE%\.config\ayojak\config.json</code>):</p>
+        <pre class="code"><button class="copy" type="button" aria-label="Copy config">Copy</button><code>{
+  "roots": ["/home/you/code"],
+  "advisorCwd": "/home/you/code"
+}</code></pre>
+        <p class="fine">Without it, the Desktop is the default root. <code>port</code>, <code>templates</code>, <code>guardPatterns</code> and more live in the same file.</p>
+      </div>
+      <div class="card releasecard reveal">
+        <span class="pill smallpill"><span class="livedot"></span> LATEST RELEASE</span>
+        <h3>Desktop app, CLI, and checksums.</h3>
+        <p>One page with every build: Windows <code>.msi</code>, macOS <code>.dmg</code>, Linux <code>.deb</code> and AppImage, plus the Bun CLI archives and <code>SHA256SUMS</code>.</p>
+        <a class="btn" href="https://github.com/chiragbairwa/agent-console/releases/latest">Open the latest release <span aria-hidden="true">↗</span></a>
+        <p class="fine">Requires tmux and an agent CLI you are logged into.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="tight">
+  <div class="wrap narrow">
+    <p class="eyebrow reveal">FAQ</p>
+    <h2 class="reveal">Questions, answered.</h2>
+    <div class="faq reveal">
+      <details><summary>Does it work on Windows?</summary><p>Yes. The native desktop app has a <code>.msi</code> installer, and tmux comes from MSYS2: install it, add <code>C:\msys64\usr\bin</code> to your PATH, then restart Ayojak. The Bun app can also run in WSL with Ubuntu. tmux is not a native Windows program, so it has to come from one of those two places.</p></details>
+      <details><summary>Where does my code go?</summary><p>Nowhere on our side: the Ayojak server listens on <code>127.0.0.1</code> only. Your agents use your own logins and talk to their providers exactly as they do in a terminal. Ayojak stores no password for SSH hosts, only aliases and key file paths.</p></details>
+      <details><summary>Is the guard a sandbox?</summary><p>No. It is a regex on the Bash command text, so a push through an alias, a script or <code>sh -c</code> is not caught. Codex and OpenCode fail closed when the console is down; Claude's HTTP guard fails open, and the agent's own permission prompt is then the only check. Do not run untrusted code in a worker.</p></details>
+      <details><summary>Which agents are supported?</summary><p>Claude Code is the default advisor and worker. Codex and OpenCode are optional. All three get the same console tools, the same guard and the same resume; Flow steps and Import Sessions are Claude-only today.</p></details>
+      <details><summary>Do sessions survive closing the window?</summary><p>Yes. They run in tmux, so closing Ayojak does not stop the work. Queued messages are kept in memory only, so a server restart drops them.</p></details>
+      <details><summary>Can workers run on another machine?</summary><p>Yes, over SSH. The host needs <code>tmux</code>, <code>claude</code> and <code>curl</code> on the PATH of a non-interactive SSH login; <code>rsync</code> 3.0+ is only needed for the optional Extra folder in Send to Host. <code>ayojak doctor --host &lt;id&gt;</code> checks one host.</p></details>
+      <details><summary>How do I add my own guarded commands?</summary><p>Add regular expressions to <code>guardPatterns</code> in <code>~/.config/ayojak/config.json</code>. They are checked on top of the built-in patterns for pushes, deploys and pipeline approvals.</p></details>
+      <details><summary>How do I read a file a worker made?</summary><p>Double-click the worker's title bar to focus it, then click Files. You get the <code>.md</code>, <code>.html</code> and <code>.pdf</code> files below its folder, newest first. Markdown renders GitHub-style, a PDF opens in the browser's viewer, and each file runs in a sandbox with its own origin.</p></details>
+      <details><summary>Why does macOS ask for Full Disk Access?</summary><p>macOS protects Desktop, Documents and Downloads. Without Full Disk Access, sessions and the Files viewer cannot read repositories there. Give it to Ayojak in System Settings → Privacy &amp; Security → Full Disk Access, then restart the app.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="ctasec" id="download">
+  <div class="wrap">
+    <div class="ctabox reveal">
+      <span class="pill smallpill"><span class="livedot"></span> STOP HERDING TERMINALS</span>
+      <h2>Your fleet,<br>on one canvas.</h2>
+      <p>Download the latest release for Windows, macOS or Linux — then tell the advisor what to build.</p>
+      <a class="btn ondark" href="https://github.com/chiragbairwa/agent-console/releases/latest">Download Ayojak <span aria-hidden="true">↓</span></a>
+      <p class="ctafine">Local only · tmux · Claude Code · Codex · OpenCode</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="footbrand">
+      <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="24" height="24"><span>Ayojak</span></a>
+      <p>A local canvas for coding agents. Your agents. Your machines. Your call.</p>
+    </div>
+    <div class="footcols">
+      <div><b>Product</b><a href="#screens">Screens</a><a href="#features">Features</a><a href="#guard">Guard</a><a href="#install">Install</a></div>
+      <div><b>Download</b><a href="https://github.com/chiragbairwa/agent-console/releases/latest">Latest release</a><a href="https://github.com/chiragbairwa/agent-console/releases">All releases</a><a href="https://github.com/chiragbairwa/agent-console">GitHub</a></div>
+      <div><b>Built with</b><span>Claude Code</span><span>Codex</span><span>OpenCode</span><span>tmux · SSH</span></div>
+    </div>
+  </div>
+</footer>
+
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<script src="app.js" defer></script>
+</body>
+</html>

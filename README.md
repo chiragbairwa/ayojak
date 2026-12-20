@@ -8,6 +8,10 @@ Ayojak is a local canvas for coding agents. Each box on the canvas is a live ter
 - **Multi-machine.** Workers can run on remote hosts over SSH.
 - **Two views.** Watch the live terminals, or the steps of each agent in Flow.
 
+## Showcase
+
+[`showcase/`](showcase/) is the product tour: the screens, how it works, features, the guard, install steps for every OS and the FAQ. It is a static page with no dependencies, ready for Vercel (deploy the folder as the root).
+
 ## Requirements
 
 - **tmux.** All sessions run in tmux.

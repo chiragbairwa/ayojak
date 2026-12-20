@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Ayojak — Stop juggling terminals. Your fleet, on one canvas.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbfbfd"/><stop offset="1" stop-color="#f1f2fa"/>
+    </linearGradient>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2456e6"/><stop offset=".62" stop-color="#8b3dff"/><stop offset="1" stop-color="#e04dff"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx=".5" cy="0" r=".7">
+      <stop offset="0" stop-color="#2456e6" stop-opacity=".16"/><stop offset="1" stop-color="#2456e6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx=".85" cy=".1" r=".6">
+      <stop offset="0" stop-color="#8b3dff" stop-opacity=".14"/><stop offset="1" stop-color="#8b3dff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.3" cy="1.3" r="1.3" fill="#d9dce8"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#dots)" opacity=".55"/>
+  <rect width="1200" height="630" fill="url(#glow1)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
+
+  <g transform="translate(80 66)">
+    <rect width="40" height="40" rx="9" fill="#3b6ef5"/>
+    <rect x="6.5" y="9" width="12.5" height="9" rx="2" fill="#fff"/>
+    <rect x="21.5" y="22.5" width="12.5" height="9" rx="2" fill="#fff"/>
+    <path d="M19 13.5h3.5a2.5 2.5 0 0 1 2.5 2.5v7" stroke="#fff" stroke-width="2" fill="none"/>
+    <circle cx="12.5" cy="27" r="3.8" fill="#ffd166"/>
+    <text x="56" y="28" font-family="system-ui, 'Segoe UI', sans-serif" font-size="27" font-weight="750" fill="#0a0a12" letter-spacing="-.5">Ayojak</text>
+  </g>
+
+  <g transform="translate(920 70)">
+    <rect width="200" height="34" rx="17" fill="#fff" stroke="#e4e4ee"/>
+    <circle cx="18" cy="17" r="4" fill="#12994f"/>
+    <text x="30" y="22" font-family="system-ui, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#0a0a12" letter-spacing="1">LOCALHOST · 127.0.0.1</text>
+  </g>
+
+  <text x="600" y="286" text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="76" font-weight="800" fill="#0a0a12" letter-spacing="-3.2">Stop juggling terminals.</text>
+  <text x="600" y="366" text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="76" font-weight="800" fill="url(#grad)" letter-spacing="-3.2">Your fleet, on one canvas.</text>
+  <text x="600" y="422" text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="23" fill="#5c5c69">One advisor. Workers in tmux. Guarded pushes.</text>
+
+  <g transform="translate(600 486)" font-family="system-ui, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#3d3d4a">
+    <g transform="translate(-297 0)">
+      <rect width="190" height="34" rx="17" fill="#fff" stroke="#e4e4ee"/><text x="95" y="22" text-anchor="middle">Claude Code · Codex</text>
+    </g>
+    <g transform="translate(-96 0)">
+      <rect width="180" height="34" rx="17" fill="#fff" stroke="#e4e4ee"/><text x="90" y="22" text-anchor="middle">OpenCode · tmux</text>
+    </g>
+    <g transform="translate(95 0)">
+      <rect width="202" height="34" rx="17" fill="#fff" stroke="#e4e4ee"/><text x="101" y="22" text-anchor="middle">SSH workers · guard</text>
+    </g>
+  </g>
+
+  <rect y="576" width="1200" height="54" fill="#c8ff3d"/>
+  <text x="600" y="611" text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="15" font-weight="800" fill="#111300" letter-spacing="2.2">YOUR AGENTS. YOUR MACHINES. YOUR CALL. ✦ AYOJAK ✦</text>
+</svg>
