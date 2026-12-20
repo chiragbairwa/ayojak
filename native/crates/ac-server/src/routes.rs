@@ -948,6 +948,7 @@ async fn api(
                     json!({
                         "id": a.id(), "label": a.label(), "icon": a.icon(), "color": a.color(),
                         "caps": to_value(&a.caps()), "options": to_value(&a.options()),
+                        "installed": app.reg.installed(a.id()),
                     })
                 })
                 .collect(),

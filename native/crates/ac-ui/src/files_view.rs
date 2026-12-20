@@ -1,6 +1,6 @@
-//! The file viewer of focus mode (`web/viewer.ts`). It lists the Markdown and HTML
+//! The file viewer of focus mode (`web/viewer.ts`). It lists the Markdown, HTML and PDF
 //! files of one worker. A Markdown file is drawn natively from the raw text. An
-//! HTML file shows "Open in Browser" and its source.
+//! HTML or PDF file shows "Open in Browser".
 //!
 //! The pure rules (filter, age text, paths, links, Markdown block model) are plain
 //! functions. The GPUI view is at the end of the file.
@@ -142,6 +142,11 @@ pub fn is_markdown(p: &str) -> bool {
     l.ends_with(".md") || l.ends_with(".markdown")
 }
 
+/// True for `.pdf` (case does not matter). The browser opens a PDF, not this view.
+pub fn is_pdf(p: &str) -> bool {
+    p.to_ascii_lowercase().ends_with(".pdf")
+}
+
 /// A relative path that is safe to serve below a root. `None` for an empty path, a
 /// ".." part, a hidden part or a control character. A backslash is a separator.
 pub fn safe_rel(rel: &str) -> Option<String> {
@@ -211,7 +216,7 @@ pub fn doc_url(view: &str, rel: &str, source: bool, theme: Option<&str>) -> Stri
     u
 }
 
-/// Markdown and HTML paths in one terminal line (the same rules as `docLinks` in
+/// Markdown, HTML and PDF paths in one terminal line (the same rules as `docLinks` in
 /// `src/docpath.ts`; `ac_core::docpath::doc_links` has the same result). `start`
 /// is the 0-based column of the first character.
 pub fn doc_links(line: &str) -> Vec<(usize, String)> {
@@ -224,7 +229,7 @@ pub fn doc_links(line: &str) -> Vec<(usize, String)> {
     let lower = |i: usize| c[i].to_ascii_lowercase();
     let ext_at = |end: usize| -> Option<usize> {
         // The length of the extension (with the dot) that ends at `end`.
-        for e in ["markdown", "html", "htm", "md"] {
+        for e in ["markdown", "html", "htm", "pdf", "md"] {
             let l = e.len() + 1;
             if end >= l
                 && c[end - l] == '.'
@@ -315,7 +320,7 @@ pub fn resolve_link(cur: &str, href: &str) -> Option<LinkTarget> {
         || lower.contains("://")
         || !{
             let l = path.to_ascii_lowercase();
-            is_markdown(&l) || l.ends_with(".html") || l.ends_with(".htm")
+            is_markdown(&l) || l.ends_with(".html") || l.ends_with(".htm") || is_pdf(&l)
         }
     {
         return None;
@@ -685,7 +690,7 @@ impl Focusable for FilesView {
 
 impl FilesView {
     pub fn new(tx: Sender<Command>, ep: Endpoint, cx: &mut Context<Self>) -> Self {
-        let filter = cx.new(|cx| TextInput::new("Filter .md and .html files", cx));
+        let filter = cx.new(|cx| TextInput::new("Filter .md, .html and .pdf files", cx));
         cx.observe(&filter, |_, _, cx| cx.notify()).detach();
         Self {
             tx,
@@ -801,6 +806,16 @@ impl FilesView {
         self.current = rel.clone();
         self.gen_file += 1;
         let g = self.gen_file;
+        // A PDF is shown by the browser, never as text: no fetch, and no Source mode.
+        if rel.as_deref().map(is_pdf).unwrap_or(false) {
+            self.source = false;
+            self.content = Content::Text {
+                raw: String::new(),
+                blocks: Vec::new(),
+            };
+            cx.notify();
+            return;
+        }
         let (Some(rel), Some(view)) = (rel, self.list.as_ref().map(|l| l.view.clone())) else {
             self.content = if self.current.is_some() {
                 Content::Loading
@@ -1160,7 +1175,9 @@ impl gpui::Render for FilesView {
                 let (shown, hidden) =
                     visible_docs(&l.files, &q, self.show_all, self.current.as_deref());
                 if l.files.is_empty() {
-                    rows.push(note("No Markdown or HTML files in this folder.".into()));
+                    rows.push(note(
+                        "No Markdown, HTML or PDF files in this folder.".into(),
+                    ));
                 } else if shown.is_empty() {
                     rows.push(note("No file matches the filter.".into()));
                 }
@@ -1189,7 +1206,13 @@ impl gpui::Render for FilesView {
                                 .bg(t.line)
                                 .text_size(px(10.))
                                 .text_color(t.muted)
-                                .child(if is_markdown(&f.path) { "MD" } else { "HTML" }),
+                                .child(if is_markdown(&f.path) {
+                                    "MD"
+                                } else if is_pdf(&f.path) {
+                                    "PDF"
+                                } else {
+                                    "HTML"
+                                }),
                         )
                         .child(
                             div()
@@ -1296,6 +1319,7 @@ impl gpui::Render for FilesView {
             (None, Some(w)) => format!("{} \u{b7} {}", w.name, w.cwd),
             _ => String::new(),
         };
+        let pdf = self.current.as_deref().map(is_pdf).unwrap_or(false);
         let seg = |id: &'static str, label: &'static str, on: bool, src: bool| {
             let mut b = div()
                 .id(id)
@@ -1306,6 +1330,10 @@ impl gpui::Render for FilesView {
                 .child(label);
             if on {
                 b = b.bg(t.line);
+            }
+            if pdf {
+                // A PDF has no rendered/source forms: the browser viewer shows it as served.
+                return b.opacity(0.4);
             }
             b.on_click(cx.listener(move |this, _, _, cx| {
                 this.source = src;
@@ -1389,16 +1417,17 @@ impl gpui::Render for FilesView {
                         .children(kids)
                         .into_any_element()
                 } else {
+                    let note = if self.current.as_deref().map(is_pdf).unwrap_or(false) {
+                        "The browser shows a PDF file."
+                    } else {
+                        "The browser shows an HTML file in a sandbox."
+                    };
                     div()
                         .flex()
                         .flex_col()
                         .items_start()
                         .gap_2()
-                        .child(
-                            div()
-                                .text_color(t.muted)
-                                .child("The browser shows an HTML file in a sandbox."),
-                        )
+                        .child(div().text_color(t.muted).child(note))
                         .children(browser.map(|u| {
                             link_button("vopen".into(), "Open in Browser", t)
                                 .text_color(t.accent)

@@ -1,5 +1,5 @@
-//! Port of `src/viewer.ts`: the file viewer. It lists and reads the Markdown and HTML files
-//! in the folder of a worker, and builds the HTTP response for one file.
+//! Port of `src/viewer.ts`: the file viewer. It lists and reads the Markdown, HTML and PDF
+//! files in the folder of a worker, and builds the HTTP response for one file.
 //! The console never shows these files in its own page. The /view/ route serves them
 //! with a CSP sandbox, so a script in a file cannot reach the console API or its cookie.
 //! This crate has no HTTP, so `doc_response` gives a plain `DocResponse`.
@@ -38,7 +38,7 @@ const SKIP_DIRS: [&str; 7] = [
     "vendor",
     "coverage",
 ];
-const GIT_ARGS: [&str; 10] = [
+const GIT_ARGS: [&str; 11] = [
     "ls-files",
     "-co",
     "--exclude-standard",
@@ -49,6 +49,7 @@ const GIT_ARGS: [&str; 10] = [
     "*.html",
     "*.htm",
     "*.MD",
+    "*.pdf",
 ];
 
 fn sort_files(files: &mut [DocFile]) {
@@ -198,7 +199,7 @@ pub fn list_local_docs(root: &Path) -> DocList {
     }
 }
 
-/// The Markdown and HTML files below a folder on a host. `exec` runs a command on that host.
+/// The Markdown, HTML and PDF files below a folder on a host. `exec` runs a command on that host.
 pub async fn list_remote_docs(exec: &Spawner, root: &str) -> DocList {
     let mut cmd: Vec<String> = vec!["git".into(), "-C".into(), root.into()];
     cmd.extend(GIT_ARGS.iter().map(|s| s.to_string()));
@@ -206,7 +207,7 @@ pub async fn list_remote_docs(exec: &Spawner, root: &str) -> DocList {
     let paths: Vec<String> = if git.code == 0 {
         split_nul(&git.out)
     } else {
-        let script = r#"cd -- "$1" && find . -maxdepth 7 \( -name ".*" ! -name . -o -name node_modules -o -name dist \) -prune -o -type f \( -iname "*.md" -o -iname "*.markdown" -o -iname "*.html" -o -iname "*.htm" \) -print | head -n 2000"#;
+        let script = r#"cd -- "$1" && find . -maxdepth 7 \( -name ".*" ! -name . -o -name node_modules -o -name dist \) -prune -o -type f \( -iname "*.md" -o -iname "*.markdown" -o -iname "*.html" -o -iname "*.htm" -o -iname "*.pdf" \) -print | head -n 2000"#;
         let f = exec(
             vec![
                 "sh".into(),

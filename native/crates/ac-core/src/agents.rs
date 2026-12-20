@@ -26,6 +26,62 @@ pub fn agent_ids() -> Vec<&'static str> {
     ADAPTERS.iter().map(|a| a.id()).collect()
 }
 
+/// Find a program on PATH. Windows also tries the usual executable endings.
+pub fn which_on_path(bin: &str) -> Option<String> {
+    let path = std::env::var_os("PATH")?;
+    let names: Vec<String> = if cfg!(windows) {
+        ["", ".exe", ".cmd", ".bat"]
+            .iter()
+            .map(|e| format!("{bin}{e}"))
+            .collect()
+    } else {
+        vec![bin.to_string()]
+    };
+    for d in std::env::split_paths(&path) {
+        for n in &names {
+            let c = d.join(n);
+            if !c.is_file() {
+                continue;
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                if c.metadata()
+                    .map(|m| m.permissions().mode() & 0o111 == 0)
+                    .unwrap_or(true)
+                {
+                    continue;
+                }
+            }
+            return Some(c.to_string_lossy().into_owned());
+        }
+    }
+    None
+}
+
+/// True when the program of the agent is on PATH.
+pub fn installed(id: &str, which: &dyn Fn(&str) -> Option<String>) -> bool {
+    adapter_by_id(id).is_some_and(|a| which(a.bin()).is_some())
+}
+
+/// `wanted` when it is installed, else the first installed id of `ids`, else `wanted`.
+/// An id that is not in `ids` is returned as it is, so the usual "unknown agent" error still names it.
+pub fn installed_or(
+    wanted: Option<&str>,
+    ids: &[&str],
+    installed: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    if let Some(w) = wanted
+        && (!ids.contains(&w) || installed(w))
+    {
+        return Some(w.to_string());
+    }
+    ids.iter()
+        .find(|id| installed(id))
+        .map(|s| s.to_string())
+        .or_else(|| wanted.map(str::to_string))
+}
+
 /// The result of `validate_agent`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ValidAgent {

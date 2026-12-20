@@ -43,9 +43,10 @@ describe('docUrl', () => {
 });
 
 describe('docLinks', () => {
-  test('finds Markdown and HTML paths with their columns', () => {
+  test('finds Markdown, HTML and PDF paths with their columns', () => {
     const line = '  Wrote docs/plans/plan-1.md and /tmp/x/report.html.';
     expect(docLinks(line)).toEqual([{ start: 8, path: 'docs/plans/plan-1.md' }, { start: 33, path: '/tmp/x/report.html' }]);
+    expect(docLinks('saved out/report.PDF now')).toEqual([{ start: 6, path: 'out/report.PDF' }]);
   });
   test('a path in quotes, in brackets, or with a line number', () => {
     expect(docLinks('see "README.md" (docs/a.htm) x.md:12').map(l => l.path)).toEqual(['README.md', 'docs/a.htm', 'x.md']);
@@ -97,11 +98,15 @@ function folder() {
   mkdirSync(join(root, '.hidden'));
   writeFileSync(join(root, 'README.md'), '# Hi');
   writeFileSync(join(root, 'docs', 'page.html'), '<p>x</p>');
+  writeFileSync(join(root, 'docs', 'report.pdf'), '%PDF-1.4');
   writeFileSync(join(root, 'docs', 'notes.txt'), 'no');
   writeFileSync(join(root, 'node_modules', 'x', 'skip.md'), 'no');
   writeFileSync(join(root, '.hidden', 'skip.md'), 'no');
   writeFileSync(join(root, '.env'), 'SECRET=1');
+  // Fixed times: the newest file comes first, so the order does not depend on the clock.
   utimesSync(join(root, 'README.md'), new Date(1000), new Date(1000));
+  utimesSync(join(root, 'docs', 'report.pdf'), new Date(2000), new Date(2000));
+  utimesSync(join(root, 'docs', 'page.html'), new Date(3000), new Date(3000));
   return root;
 }
 
@@ -109,7 +114,7 @@ describe('listLocalDocs', () => {
   test('a plain folder: hidden folders and node_modules are left out; the newest file comes first', () => {
     const root = folder();
     const l = listLocalDocs(root);
-    expect(l.files.map(f => f.path)).toEqual(['docs/page.html', 'README.md']);
+    expect(l.files.map(f => f.path)).toEqual(['docs/page.html', 'docs/report.pdf', 'README.md']);
     expect(l.files[0]!.mtime).toBeGreaterThan(1000);
   });
   test('a Git repository: .gitignore applies, and untracked files count', () => {
@@ -168,5 +173,8 @@ describe('markdownPage and docResponse', () => {
     expect(html.headers.get('content-type')).toMatch(/^text\/html; ?charset=utf-8$/);
     expect(html.headers.get('content-security-policy')).toContain('sandbox');
     expect(docResponse('i.png', new Uint8Array([1]), false).headers.get('content-type')).toBe('image/png');
+    const pdf = docResponse('d/a.pdf', new TextEncoder().encode('%PDF-1.4'), false);
+    expect(pdf.headers.get('content-type')).toBe('application/pdf');
+    expect(pdf.headers.get('content-security-policy')).toBe(VIEW_HEADERS['content-security-policy']);
   });
 });

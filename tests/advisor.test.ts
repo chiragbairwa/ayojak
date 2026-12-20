@@ -63,6 +63,16 @@ describe('ensureAdvisor', () => {
     expect((tmux.of('newSession')[0]!.args[3] as string[])[0]).toBe('claude');
   });
 
+  test('ensureAdvisor switches away from a missing claude to an installed agent', async () => {
+    const cfg = loadConfig();
+    const r = new Registry(tmux.asTmux(), cfg, { bin: ['/b'], url: 'u', token: 't', inheritedOtelAttrs: '', advisorPrompt: ADVISOR_PROMPT,
+      startCheckMs: 0, which: b => (b === 'opencode' ? '/usr/bin/opencode' : null), transcriptExists: () => true, readDir: () => [] });
+    await ensureAdvisor(r, cfg);
+    expect(r.get('advisor')!.agent).toBe('opencode');
+    expect((tmux.of('newSession')[0]!.args[3] as string[])[0]).toBe('opencode');
+    expect(r.snapshot().state.activity.map(a => a.text)).toContain('Claude is not installed; using OpenCode as the advisor');
+  });
+
   test('ensureAdvisor restarts a stopped codex advisor as codex with resume', async () => {
     const cfg = { ...loadConfig(), advisorAgent: 'claude' };
     const r = mk(cfg);

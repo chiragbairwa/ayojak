@@ -3,7 +3,7 @@ import { VERSION } from './version';
 import { randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { loadState, saveState } from './store';
-import { ADAPTERS, adapterOf, validateAgent } from './agents';
+import { ADAPTERS, adapterOf, installedOr, validateAgent } from './agents';
 import { folderProblem, sessionDir } from './paths';
 import { addRemoteWorktree, writeRemoteFile } from './remotefs';
 import type { AgentAdapter } from './agents/types';
@@ -150,6 +150,11 @@ export class Registry extends EventTarget {
   config(): Config { return this.cfg; }
   workers(): Worker[] { return this.state.workers; }
   get(id: string): Worker | undefined { return this.state.workers.find(w => w.id === id); }
+  /** True when the program of the agent is on PATH (the same `which` as the start check). */
+  installed(id: string): boolean {
+    const a = ADAPTERS[id];
+    return !!a && !!(this.opts.which ?? (b => Bun.which(b, { PATH: process.env.PATH ?? '' })))(a.bin);
+  }
   /** The reviewer seat. A worker with the id reviewer (old state) is not the seat. */
   reviewer(): Worker | undefined { return this.state.workers.find(w => w.role === 'reviewer'); }
   /** Ids that only a seat can take. A worker never gets one. */
@@ -277,8 +282,10 @@ export class Registry extends EventTarget {
   async spawn(input: SpawnInput): Promise<Worker> {
     // Check the agent and the options first, before any side effect (the worktree, the session).
     // The default worker agent is for workers only. The advisor agent comes from the caller.
-    const agent = validateAgent(input.agent ?? ((input.role ?? 'worker') === 'worker' ? this.cfg.defaultWorkerAgent : undefined), input.options).agent;
     const role = input.role ?? 'worker';
+    // A default worker agent that is not installed switches to one that is. An explicit choice is kept.
+    const wanted = input.agent ?? (role === 'worker' ? installedOr(this.cfg.defaultWorkerAgent, Object.keys(ADAPTERS), id => this.installed(id)) : undefined);
+    const agent = validateAgent(wanted, input.options).agent;
     const host = isLocal(input.host) ? undefined : input.host;
     const rlink = host ? this.remoteLink(host, agent ?? 'claude') : undefined;
     const id = role === 'advisor' || role === 'reviewer' ? role : uniqueId(input.name, this.takenIds());

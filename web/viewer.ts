@@ -1,6 +1,6 @@
-import { docUrl, isMarkdown } from '../src/docpath';
+import { docUrl, isMarkdown, isPdf } from '../src/docpath';
 
-/** The file viewer panel in focus mode: the Markdown and HTML files of one worker.
+/** The file viewer panel in focus mode: the Markdown, HTML and PDF files of one worker.
  *  The file shows in an iframe from /view/. That route sends a CSP sandbox, so the page
  *  in the iframe has an opaque origin and cannot use the console API. */
 
@@ -54,7 +54,7 @@ export class DocViewer {
     el.id = 'viewer'; el.hidden = true;
     el.innerHTML = `<div class="vside">
         <div class="vhd"><b>Files</b><span class="grow"></span><button class="ib" data-act="reload" title="Read the file list again">⟳</button></div>
-        <input class="vq" type="search" placeholder="Filter .md and .html files" autocomplete="off">
+        <input class="vq" type="search" placeholder="Filter .md, .html and .pdf files" autocomplete="off">
         <div class="vlist"></div>
       </div>
       <div class="vmain">
@@ -132,13 +132,13 @@ export class DocViewer {
     if (!l) return;
     if (l.error) { box.innerHTML = `<div class="empty">Cannot read the folder (${this.esc(l.error)}).</div>`; return; }
     const { shown, hidden } = visibleDocs(l.files, this.q, this.all, this.current);
-    box.innerHTML = !l.files.length ? '<div class="empty">No Markdown or HTML files in this folder.</div>'
+    box.innerHTML = !l.files.length ? '<div class="empty">No Markdown, HTML or PDF files in this folder.</div>'
       : !shown.length ? '<div class="empty">No file matches the filter.</div>'
       : shown.map(f => {
         const i = f.path.lastIndexOf('/');
         const dir = i < 0 ? '' : f.path.slice(0, i + 1), name = f.path.slice(i + 1);
         return `<button class="vrow${f.path === this.current ? ' on' : ''}" data-doc="${this.esc(f.path)}" title="${this.esc(f.path)}">`
-          + `<span class="vic">${isMarkdown(f.path) ? 'MD' : 'HTML'}</span><span class="vname">${this.esc(name)}<small>${this.esc(dir)}</small></span>`
+          + `<span class="vic">${isMarkdown(f.path) ? 'MD' : isPdf(f.path) ? 'PDF' : 'HTML'}</span><span class="vname">${this.esc(name)}<small>${this.esc(dir)}</small></span>`
           + `<span class="vage">${age(f.mtime)}</span></button>`;
       }).join('')
         + (hidden ? `<button class="vrow vmore" data-act="all">Show all ${shown.length + hidden} files</button>` : '')
@@ -150,7 +150,10 @@ export class DocViewer {
     const empty = this.el.querySelector('.vempty') as HTMLElement;
     this.current = rel;
     (this.el.querySelector('.vpath') as HTMLElement).textContent = rel ?? (this.worker ? `${this.worker.name} · ${this.worker.cwd}` : '');
+    if (rel && isPdf(rel)) this.source = false;
     for (const b of this.el.querySelectorAll<HTMLElement>('.vmode button')) b.classList.toggle('on', (b.dataset.act === 'source') === this.source);
+    // A PDF has no rendered/source forms: the browser PDF viewer shows it as served.
+    this.el.querySelectorAll<HTMLButtonElement>('.vmode button').forEach(b => b.disabled = !!rel && isPdf(rel));
     for (const b of this.el.querySelectorAll<HTMLElement>('.vrow')) b.classList.toggle('on', b.dataset.doc === rel);
     (this.el.querySelector('[data-act="tab"]') as HTMLButtonElement).disabled = !rel;
     frame.hidden = !rel; empty.hidden = !!rel;

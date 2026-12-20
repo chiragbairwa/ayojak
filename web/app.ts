@@ -16,7 +16,7 @@ import { setClass, setHTML, setText } from './dom';
 
 /** One agent from GET /api/agents. */
 interface AgentOpt { key: string; label: string; kind: 'select' | 'text'; choices?: string[]; default?: string }
-interface AgentInfo { id: string; label: string; icon: string; color: string; caps: { guard?: boolean; advisor?: boolean }; options: AgentOpt[] }
+interface AgentInfo { id: string; label: string; icon: string; color: string; caps: { guard?: boolean; advisor?: boolean }; options: AgentOpt[]; installed?: boolean }
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -727,7 +727,8 @@ async function loadAgents() {
   $('#addAgent').innerHTML = agents.map(a => `<button type="button" data-agent="${esc(a.id)}">${esc(a.icon)} ${esc(a.label)}</button>`).join('');
   let saved = '';
   try { saved = localStorage.getItem('ac.addAgent') ?? ''; } catch { /* storage may be blocked */ }
-  pickAgent(agents.some(a => a.id === saved) ? saved : agents[0]?.id ?? '');
+  // The saved agent, else the first installed one (a missing Claude Code must not be the default), else the first.
+  pickAgent(agents.some(a => a.id === saved) ? saved : (agents.find(a => a.installed) ?? agents[0])?.id ?? '');
   for (const w of workers.values()) renderNode(w);
   renderAdvisorBtn();
 }

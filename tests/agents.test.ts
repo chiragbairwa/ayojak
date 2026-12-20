@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'bun:test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ADAPTERS, adapterOf } from '../src/agents';
+import { ADAPTERS, adapterOf, agentInstalled, installedOr } from '../src/agents';
 import type { Worker } from '../src/types';
 
 beforeEach(() => { process.env.AC_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'ac-ag-')); });
@@ -13,6 +13,20 @@ const worker = (over: Partial<Worker> = {}): Worker => ({
 });
 
 test('adapterOf: missing agent → claude', () => expect(adapterOf({}).id).toBe('claude'));
+test('agentInstalled: uses the which function', () => {
+  expect(agentInstalled('claude', b => (b === 'claude' ? '/x/claude' : null))).toBe(true);
+  expect(agentInstalled('claude', () => null)).toBe(false);
+  expect(agentInstalled('nope', () => '/x')).toBe(false);
+});
+test('installedOr: the wanted agent, else the first installed, else the wanted one', () => {
+  const only = (have: string[]) => (id: string) => have.includes(id);
+  expect(installedOr('claude', ['claude', 'codex', 'opencode'], only(['claude', 'opencode']))).toBe('claude');
+  expect(installedOr('claude', ['claude', 'codex', 'opencode'], only(['opencode']))).toBe('opencode');
+  expect(installedOr(undefined, ['claude', 'codex', 'opencode'], only(['codex']))).toBe('codex');
+  expect(installedOr('claude', ['claude', 'codex'], only([]))).toBe('claude');
+  // An unknown id is not swapped: validateAgent still reports it.
+  expect(installedOr('nope', ['claude', 'codex'], only(['claude']))).toBe('nope');
+});
 test('adapterOf: unknown agent throws', () => expect(() => adapterOf({ agent: 'nope' })).toThrow('unknown agent: nope'));
 test('claude launch: cmd starts with claude and carries settings + mcp config', () => {
   const l = ADAPTERS.claude!.launch({ w: worker(), dir: '', url: 'http://x', token: 't', bin: ['/b'], resume: false, options: {}, inheritedOtelAttrs: '' });

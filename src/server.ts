@@ -1,7 +1,7 @@
 import { ICON_SVG, MANIFEST } from './appwindow';
 import { handleMcpHttp, type ToolReply } from './mcp';
 import { existsSync } from 'node:fs';
-import { ADAPTERS, validateAgent } from './agents';
+import { ADAPTERS, installedOr, validateAgent } from './agents';
 import { listDirs } from './dirs';
 import { listBranches } from './branches';
 import { listRepos } from './repos';
@@ -114,7 +114,7 @@ export function startServer(o: ServerOpts): Server<WsData> {
         if (!repo || !existsSync(repo)) return json({ error: 'no such folder' }, 404);
         return json(await listBranches(repo));
       }
-      case 'GET /api/agents': return json(Object.values(ADAPTERS).map(a => ({ id: a.id, label: a.label, icon: a.icon, color: a.color, caps: a.caps, options: a.options })));
+      case 'GET /api/agents': return json(Object.values(ADAPTERS).map(a => ({ id: a.id, label: a.label, icon: a.icon, color: a.color, caps: a.caps, options: a.options, installed: reg.installed(a.id) })));
       case 'GET /api/repos': {
         const rl = remoteOf(url);
         if (rl instanceof Response) return rl;
@@ -251,7 +251,7 @@ export function startServer(o: ServerOpts): Server<WsData> {
             return json({ error: 'worktree needs a branch name' }, 400);
           if (body.agent !== undefined && typeof body.agent !== 'string') return json({ error: 'agent must be a string' }, 400);
           let v: ReturnType<typeof validateAgent>;
-          try { v = validateAgent(body.agent ?? cfg.defaultWorkerAgent, body.options); }
+          try { v = validateAgent(body.agent ?? installedOr(cfg.defaultWorkerAgent, Object.keys(ADAPTERS), id => reg.installed(id)), body.options); }
           catch (e) { return json({ error: (e as Error).message }, 400); }
           // Workers only. A seat comes from ensureAdvisor or addReviewer, never from this route.
           try { return json(await reg.spawn({

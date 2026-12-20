@@ -5,15 +5,22 @@
 use regex::Regex;
 use std::sync::OnceLock;
 
-/// A path with a Markdown or HTML extension (case-insensitive).
+/// A path with a Markdown, HTML or PDF extension (case-insensitive).
 pub fn doc_ext() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)\.(md|markdown|html?)$").unwrap())
+    RE.get_or_init(|| Regex::new(r"(?i)\.(md|markdown|html?|pdf)$").unwrap())
 }
 
 pub fn is_markdown(p: &str) -> bool {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| Regex::new(r"(?i)\.(md|markdown)$").unwrap())
+        .is_match(p)
+}
+
+/// True for `.pdf` (case does not matter).
+pub fn is_pdf(p: &str) -> bool {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"(?i)\.pdf$").unwrap())
         .is_match(p)
 }
 

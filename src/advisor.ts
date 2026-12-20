@@ -1,4 +1,4 @@
-import { ADAPTERS } from './agents';
+import { ADAPTERS, installedOr } from './agents';
 import type { Config } from './types';
 import type { Registry } from './workers';
 
@@ -32,12 +32,22 @@ export const REVIEWER_PROMPT = `You are the REVIEWER in Ayojak. Rules:
 export async function ensureAdvisor(reg: Registry, cfg: Config): Promise<void> {
   const adv = reg.get('advisor');
   let agent = cfg.advisorAgent;
-  // The config can name an unknown agent, or one that cannot be the advisor. Then use the first one that can.
-  if (agent !== undefined && !adv && !(Object.hasOwn(ADAPTERS, agent) && ADAPTERS[agent]!.caps.advisor)) {
-    const first = Object.values(ADAPTERS).find(a => a.caps.advisor);
-    if (!first) throw new Error('no agent can be the advisor');
-    reg.activity(`advisorAgent "${agent}" cannot be the advisor; using ${first.label}`);
-    agent = first.id;
+  if (!adv) {
+    const capable = Object.values(ADAPTERS).filter(a => a.caps.advisor).map(a => a.id);
+    if (agent !== undefined && !(Object.hasOwn(ADAPTERS, agent) && ADAPTERS[agent]!.caps.advisor)) {
+      // The config names an unknown agent, or one that cannot be the advisor. Use the first one that can, and that is installed.
+      const first = installedOr(undefined, capable, id => reg.installed(id)) ?? capable[0];
+      if (!first) throw new Error('no agent can be the advisor');
+      reg.activity(`advisorAgent "${agent}" cannot be the advisor; using ${ADAPTERS[first]!.label}`);
+      agent = first;
+    } else {
+      // The wanted agent is not installed (Claude Code by default). Switch to one that is.
+      const pick = installedOr(agent ?? 'claude', capable, id => reg.installed(id));
+      if (pick !== undefined && pick !== (agent ?? 'claude')) {
+        reg.activity(`${ADAPTERS[agent ?? 'claude']?.label ?? 'Claude Code'} is not installed; using ${ADAPTERS[pick]!.label} as the advisor`);
+        agent = pick;
+      }
+    }
   }
   if (!adv) await reg.spawn({ name: 'Advisor', repo: cfg.advisorCwd, role: 'advisor', agent });
   else if (adv.status === 'stopped') await reg.restart('advisor', true);

@@ -80,7 +80,7 @@ fn doc_url_each_part_is_encoded_source_and_theme_go_in_the_query() {
 }
 
 #[test]
-fn doc_links_finds_markdown_and_html_paths_with_their_columns() {
+fn doc_links_finds_markdown_html_and_pdf_paths_with_their_columns() {
     let line = "  Wrote docs/plans/plan-1.md and /tmp/x/report.html.";
     assert_eq!(
         doc_links(line),
@@ -88,6 +88,10 @@ fn doc_links_finds_markdown_and_html_paths_with_their_columns() {
             link(8, "docs/plans/plan-1.md"),
             link(33, "/tmp/x/report.html")
         ]
+    );
+    assert_eq!(
+        doc_links("saved out/report.PDF now"),
+        vec![link(6, "out/report.PDF")]
     );
 }
 

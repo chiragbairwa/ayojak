@@ -1,7 +1,8 @@
 /** Path rules of the file viewer. No Node imports: the web page uses this file too. */
 
-export const DOC_EXT = /\.(md|markdown|html?)$/i;
+export const DOC_EXT = /\.(md|markdown|html?|pdf)$/i;
 export const isMarkdown = (p: string) => /\.(md|markdown)$/i.test(p);
+export const isPdf = (p: string) => /\.pdf$/i.test(p);
 
 /** A relative path that is safe to serve below a root. Null for an empty path, a ".." part,
  *  a hidden part (".env", ".git", ".ssh") or a control character. Backslashes count as separators. */
@@ -30,10 +31,10 @@ export function docUrl(view: string, rel: string, source = false, theme?: string
   return view + rel.split('/').map(encodeURIComponent).join('/') + (qs ? `?${qs}` : '');
 }
 
-/** Markdown and HTML paths in one terminal line. `start` is the 0-based column of the first character. */
+/** Markdown, HTML and PDF paths in one terminal line. `start` is the 0-based column of the first character. */
 export function docLinks(line: string): { start: number; path: string }[] {
   const out: { start: number; path: string }[] = [];
-  const re = /(^|[\s'"`(\[<=])([~.\w/][^\s'"`()\[\]<>:]*\.(?:md|markdown|html?))(?=$|[\s'"`)\]>:,;.!?])/gi;
+  const re = /(^|[\s'"`(\[<=])([~.\w/][^\s'"`()\[\]<>:]*\.(?:md|markdown|html?|pdf))(?=$|[\s'"`)\]>:,;.!?])/gi;
   for (let m; (m = re.exec(line));) {
     const path = m[2]!;
     if (path.startsWith('//')) continue; // the end of a URL such as https://example.com/a.html

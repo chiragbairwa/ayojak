@@ -525,7 +525,18 @@ async fn server_api_get_api_agents_lists_claude_then_codex_then_opencode_with_ca
     let ids: Vec<&str> = a.iter().map(|x| x["id"].as_str().unwrap()).collect();
     assert_eq!(ids, ["claude", "codex", "opencode"]);
     let keys: Vec<&String> = a[1].as_object().unwrap().keys().collect();
-    assert_eq!(keys, ["id", "label", "icon", "color", "caps", "options"]);
+    assert_eq!(
+        keys,
+        [
+            "id",
+            "label",
+            "icon",
+            "color",
+            "caps",
+            "options",
+            "installed"
+        ]
+    );
     assert_eq!(a[1]["caps"]["guard"], true);
     let opts: Vec<&str> = a[1]["options"]
         .as_array()

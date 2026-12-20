@@ -22,7 +22,7 @@ use tokio::sync::{broadcast, oneshot};
 use tokio::task::JoinHandle;
 
 use crate::agents::types::{AgentAdapter, LaunchInput};
-use crate::agents::{adapter_by_id, agent_ids, validate_agent};
+use crate::agents::{adapter_by_id, agent_ids, installed_or, validate_agent};
 use crate::digest::DigestRegistry;
 use crate::external::{
     ExternalSession, ListOpts, ancestor_pids, env_of, pid_alive, read_session_file, sessions_dir,
@@ -417,35 +417,7 @@ fn base_name(p: &str) -> String {
 
 /// The default `which`: a search in the PATH of the process.
 fn default_which(bin: &str) -> Option<String> {
-    let path = std::env::var_os("PATH")?;
-    let names: Vec<String> = if cfg!(windows) {
-        ["", ".exe", ".cmd", ".bat"]
-            .iter()
-            .map(|e| format!("{bin}{e}"))
-            .collect()
-    } else {
-        vec![bin.to_string()]
-    };
-    for d in std::env::split_paths(&path) {
-        for n in &names {
-            let c = d.join(n);
-            if !c.is_file() {
-                continue;
-            }
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                if c.metadata()
-                    .map(|m| m.permissions().mode() & 0o111 == 0)
-                    .unwrap_or(true)
-                {
-                    continue;
-                }
-            }
-            return Some(c.to_string_lossy().into_owned());
-        }
-    }
-    None
+    crate::agents::which_on_path(bin)
 }
 
 /// The default `exec`: run the command and fail with its error text.
@@ -702,6 +674,15 @@ impl Registry {
 
     pub fn get(&self, id: &str) -> Option<Worker> {
         self.g().state.workers.iter().find(|w| w.id == id).cloned()
+    }
+
+    /// True when the program of the agent is on PATH (the same `which` as the start check).
+    pub fn installed(&self, id: &str) -> bool {
+        let f = |b: &str| match &self.i.opts.which {
+            Some(w) => w(b),
+            None => default_which(b),
+        };
+        crate::agents::installed(id, &f)
     }
 
     /// The reviewer seat. A worker with the id reviewer (old state) is not the seat.
@@ -1128,9 +1109,14 @@ impl Registry {
         // Check the agent and the options first, before any side effect (the worktree, the session).
         // The default worker agent is for workers only. The advisor agent comes from the caller.
         let role = input.role.unwrap_or(Role::Worker);
+        // A default worker agent that is not installed switches to one that is. An explicit choice is kept.
         let want = input.agent.clone().or_else(|| {
             if role == Role::Worker {
-                self.i.cfg.default_worker_agent.clone()
+                installed_or(
+                    self.i.cfg.default_worker_agent.as_deref(),
+                    &agent_ids(),
+                    &|id| self.installed(id),
+                )
             } else {
                 None
             }

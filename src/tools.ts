@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { ADAPTERS, validateAgent } from './agents';
+import { ADAPTERS, installedOr, validateAgent } from './agents';
 import { listRepos } from './repos';
 import { lastMessages, transcriptPath } from './external';
 import { resolveName } from './slug';
@@ -72,7 +72,7 @@ export async function handleTool(
         const byName = listRepos(reg.config().roots).find(r => r.name.toLowerCase() === String(a.repo).toLowerCase());
         const repo = byName?.path ?? String(a.repo ?? '');
         if (!existsSync(repo)) return err(`repo not found: ${a.repo}`);
-        const v = validateAgent(a.agent === undefined ? reg.config().defaultWorkerAgent : String(a.agent), a.options);
+        const v = validateAgent(a.agent === undefined ? installedOr(reg.config().defaultWorkerAgent, Object.keys(ADAPTERS), id => reg.installed(id)) : String(a.agent), a.options);
         const w = await reg.spawn({
           agent: v.agent, options: v.options,
           name: String(a.name || byName?.name || 'Worker'), repo,

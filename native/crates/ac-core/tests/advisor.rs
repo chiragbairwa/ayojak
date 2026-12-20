@@ -232,6 +232,21 @@ async fn ensure_advisor_without_advisor_agent_starts_claude() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn ensure_advisor_switches_away_from_a_missing_claude_to_an_installed_agent() {
+    let c = Ctx::new();
+    let cfg = c.cfg();
+    let mut o = c.opts(false);
+    o.which = Some(Arc::new(|b: &str| {
+        (b == "opencode").then(|| "/usr/bin/opencode".to_string())
+    }));
+    let r = Registry::local(c.tmux.as_api(), cfg.clone(), o);
+    ensure_advisor(&r, &cfg).await.unwrap();
+    assert_eq!(r.get("advisor").unwrap().agent.as_deref(), Some("opencode"));
+    assert_eq!(cmd_of(&c.new_sessions()[0])[0], "opencode");
+    assert!(acts(&r).contains(&"Claude is not installed; using OpenCode as the advisor".into()));
+}
+
+#[tokio::test(start_paused = true)]
 async fn ensure_advisor_restarts_a_stopped_codex_advisor_as_codex_with_resume() {
     let c = Ctx::new();
     let cfg = Config {

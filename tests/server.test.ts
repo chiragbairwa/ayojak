@@ -84,7 +84,7 @@ describe('server API', () => {
   test('GET /api/agents lists claude, codex then opencode with caps and options', async () => {
     const a = await (await fetch(`${base}/api/agents`, { headers: auth })).json() as any[];
     expect(a.map(x => x.id)).toEqual(['claude', 'codex', 'opencode']);
-    expect(Object.keys(a[1])).toEqual(['id', 'label', 'icon', 'color', 'caps', 'options']);
+    expect(Object.keys(a[1])).toEqual(['id', 'label', 'icon', 'color', 'caps', 'options', 'installed']);
     expect(a[1].caps.guard).toBe(true);
     expect(a[1].options.map((o: any) => o.key)).toEqual(['model', 'reasoning']);
   });

@@ -21,17 +21,24 @@ fn folder() -> TempDir {
     fs::create_dir(root.join(".hidden")).unwrap();
     fs::write(root.join("README.md"), "# Hi").unwrap();
     fs::write(root.join("docs").join("page.html"), "<p>x</p>").unwrap();
+    fs::write(root.join("docs").join("report.pdf"), "%PDF-1.4").unwrap();
     fs::write(root.join("docs").join("notes.txt"), "no").unwrap();
     fs::write(root.join("node_modules").join("x").join("skip.md"), "no").unwrap();
     fs::write(root.join(".hidden").join("skip.md"), "no").unwrap();
     fs::write(root.join(".env"), "SECRET=1").unwrap();
-    // Set the mtime of README.md to 1 second after the epoch.
-    let f = fs::File::options()
-        .write(true)
-        .open(root.join("README.md"))
-        .unwrap();
-    f.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_millis(1000))
-        .unwrap();
+    // Fixed times: the newest file comes first, so the order does not depend on the clock.
+    for (name, ms) in [
+        ("README.md", 1000),
+        ("docs/report.pdf", 2000),
+        ("docs/page.html", 3000),
+    ] {
+        let f = fs::File::options()
+            .write(true)
+            .open(root.join(name))
+            .unwrap();
+        f.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_millis(ms))
+            .unwrap();
+    }
     t
 }
 
@@ -53,7 +60,10 @@ mod list_local_docs_tests {
     fn a_plain_folder_hidden_folders_and_node_modules_are_left_out_the_newest_file_comes_first() {
         let t = folder();
         let l = list_local_docs(t.path());
-        assert_eq!(paths(&l), vec!["docs/page.html", "README.md"]);
+        assert_eq!(
+            paths(&l),
+            vec!["docs/page.html", "docs/report.pdf", "README.md"]
+        );
         assert!(l.files[0].mtime.unwrap() > 1000.0);
     }
 
@@ -171,6 +181,12 @@ mod markdown_page_and_doc_response {
         assert_eq!(
             header(&doc_response("i.png", &[1], false, None), "content-type"),
             Some("image/png")
+        );
+        let pdf = doc_response("d/a.pdf", b"%PDF-1.4", false, None);
+        assert_eq!(header(&pdf, "content-type"), Some("application/pdf"));
+        assert_eq!(
+            header(&pdf, "content-security-policy"),
+            Some(VIEW_HEADERS[0].1)
         );
     }
 

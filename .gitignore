@@ -5,3 +5,4 @@ canvas-map.html
 .worktrees
 spike
 native/target/
+native/target-gnu/

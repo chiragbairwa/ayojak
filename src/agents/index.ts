@@ -7,6 +7,22 @@ import { opencode } from './opencode';
 /** The adapters by id. */
 export const ADAPTERS: Record<string, AgentAdapter> = { claude, codex, opencode };
 
+/** True when the program of the agent is on PATH. */
+export function agentInstalled(id: string, which: (bin: string) => string | null = b => Bun.which(b, { PATH: process.env.PATH ?? '' })): boolean {
+  const a = ADAPTERS[id];
+  return !!a && which(a.bin) !== null;
+}
+
+/** `wanted` when it is installed, else the first installed id of `ids`, else `wanted`.
+ *  An id that is not in `ids` is returned as it is, so the usual "unknown agent" error still names it. */
+export function installedOr(wanted: string | undefined, ids: string[], installed: (id: string) => boolean): string | undefined {
+  if (wanted !== undefined) {
+    if (!ids.includes(wanted)) return wanted;
+    if (installed(wanted)) return wanted;
+  }
+  return ids.find(installed) ?? wanted;
+}
+
 /** Check the agent id and the options of a new worker. A missing agent means claude. */
 export function validateAgent(agent: string | undefined, options: unknown): { agent?: string; options: Record<string, string> } {
   if (agent !== undefined && !Object.hasOwn(ADAPTERS, agent))

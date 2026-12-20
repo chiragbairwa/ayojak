@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 
 use ac_core::agents::claude::Claude;
 use ac_core::agents::types::{AgentAdapter, GuardDecision, HookEvent, LaunchInput};
-use ac_core::agents::{ADAPTERS, adapter_by_id, adapter_of, validate_agent};
+use ac_core::agents::{
+    ADAPTERS, adapter_by_id, adapter_of, installed, installed_or, validate_agent,
+};
 use ac_core::types::{Role, Template};
 use agents_support::{config_dir, worker};
 use serde_json::{Value, json};
@@ -47,6 +49,44 @@ fn adapter_of_unknown_agent_throws() {
     w.agent = Some("nope".into());
     let e = adapter_of(&w).err().unwrap();
     assert!(e.to_string().contains("unknown agent: nope"));
+}
+
+#[test]
+fn installed_uses_the_which_function() {
+    let only = |b: &str| (b == "claude").then(|| "/x/claude".to_string());
+    assert!(installed("claude", &only));
+    assert!(!installed("codex", &only));
+    assert!(!installed("nope", &|_| Some("/x".into())));
+}
+
+#[test]
+fn installed_or_the_wanted_agent_else_the_first_installed_else_the_wanted_one() {
+    let only = |have: &[&str]| {
+        let have: Vec<String> = have.iter().map(|s| s.to_string()).collect();
+        move |id: &str| have.iter().any(|h| h == id)
+    };
+    let ids = ["claude", "codex", "opencode"];
+    assert_eq!(
+        installed_or(Some("claude"), &ids, &only(&["claude", "opencode"])).as_deref(),
+        Some("claude")
+    );
+    assert_eq!(
+        installed_or(Some("claude"), &ids, &only(&["opencode"])).as_deref(),
+        Some("opencode")
+    );
+    assert_eq!(
+        installed_or(None, &ids, &only(&["codex"])).as_deref(),
+        Some("codex")
+    );
+    assert_eq!(
+        installed_or(Some("claude"), &ids, &only(&[])).as_deref(),
+        Some("claude")
+    );
+    // An unknown id is not swapped: validate_agent still reports it.
+    assert_eq!(
+        installed_or(Some("nope"), &ids, &only(&["claude"])).as_deref(),
+        Some("nope")
+    );
 }
 
 #[test]

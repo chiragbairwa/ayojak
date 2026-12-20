@@ -3,9 +3,9 @@ import { join, sep } from 'node:path';
 import type { HostLink } from './ssh';
 import { DOC_EXT, isMarkdown, safeRel } from './docpath';
 
-export { DOC_EXT, isMarkdown, safeRel } from './docpath';
+export { DOC_EXT, isMarkdown, isPdf, safeRel } from './docpath';
 
-/** The file viewer: Markdown and HTML files in the folder of a worker.
+/** The file viewer: Markdown, HTML and PDF files in the folder of a worker.
  *  The console never shows these files in its own page. The /view/ route serves them
  *  with a CSP sandbox, so a script in a file cannot reach the console API or its cookie. */
 
@@ -16,7 +16,7 @@ const MAX_FILES = 1000;
 /** The largest file that the viewer serves. */
 export const MAX_BYTES = 20 * 1024 * 1024;
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'out', 'target', 'vendor', 'coverage']);
-const GIT_ARGS = ['ls-files', '-co', '--exclude-standard', '-z', '--', '*.md', '*.markdown', '*.html', '*.htm', '*.MD'];
+const GIT_ARGS = ['ls-files', '-co', '--exclude-standard', '-z', '--', '*.md', '*.markdown', '*.html', '*.htm', '*.MD', '*.pdf'];
 
 function sortFiles(files: DocFile[]): DocFile[] {
   // The newest file first: the file that an agent just wrote is the one to read.
@@ -44,7 +44,7 @@ function walk(root: string, rel = '', depth = 0, out: string[] = []): string[] {
   return out;
 }
 
-/** The Markdown and HTML files below a local folder. Git rules (.gitignore) apply in a repository. */
+/** The Markdown, HTML and PDF files below a local folder. Git rules (.gitignore) apply in a repository. */
 export function listLocalDocs(root: string): DocList {
   try { if (!statSync(root).isDirectory()) return { root, files: [], error: 'not a folder' }; }
   catch { return { root, files: [], error: 'no such folder' }; }
@@ -55,13 +55,13 @@ export function listLocalDocs(root: string): DocList {
   return { root, files: sortFiles(files.filter(f => f.mtime !== undefined)), ...(truncated ? { truncated } : {}) };
 }
 
-/** The Markdown and HTML files below a folder on a host. */
+/** The Markdown, HTML and PDF files below a folder on a host. */
 export async function listRemoteDocs(link: HostLink, root: string): Promise<DocList> {
   const git = await link.exec(['git', '-C', root, ...GIT_ARGS]);
   let paths: string[];
   if (git.code === 0) paths = git.out.split('\0').filter(Boolean);
   else {
-    const f = await link.exec(['sh', '-c', 'cd -- "$1" && find . -maxdepth 7 \\( -name ".*" ! -name . -o -name node_modules -o -name dist \\) -prune -o -type f \\( -iname "*.md" -o -iname "*.markdown" -o -iname "*.html" -o -iname "*.htm" \\) -print | head -n 2000', '_', root]);
+    const f = await link.exec(['sh', '-c', 'cd -- "$1" && find . -maxdepth 7 \\( -name ".*" ! -name . -o -name node_modules -o -name dist \\) -prune -o -type f \\( -iname "*.md" -o -iname "*.markdown" -o -iname "*.html" -o -iname "*.htm" -o -iname "*.pdf" \\) -print | head -n 2000', '_', root]);
     if (f.code !== 0) return { root, files: [], error: f.err.trim() || 'cannot read this folder' };
     paths = f.out.split('\n').map(s => s.replace(/^\.\//, '')).filter(Boolean);
   }

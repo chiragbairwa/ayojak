@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use anyhow::{Result, anyhow};
 
-use crate::agents::agent_ids;
+use crate::agents::{agent_ids, installed_or};
 use crate::types::{By, Config, Role, Status};
 use crate::workers::{Registry, SpawnInput};
 
@@ -43,21 +43,37 @@ pub const REVIEWER_PROMPT: &str = r##"You are the REVIEWER in Ayojak. Rules:
 pub async fn ensure_advisor(reg: &Registry, cfg: &Config) -> Result<()> {
     let adv = reg.get("advisor");
     let mut agent = cfg.advisor_agent.clone();
-    // The config can name an unknown agent, or one that cannot be the advisor. Then use the first one that can.
-    if let Some(a) = &agent
-        && adv.is_none()
-        && !reg.adapter(a).is_some_and(|x| x.caps().advisor)
-    {
-        let first = agent_ids()
+    if adv.is_none() {
+        let capable: Vec<&'static str> = agent_ids()
             .into_iter()
-            .filter_map(|id| reg.adapter(id))
-            .find(|x| x.caps().advisor)
-            .ok_or_else(|| anyhow!("no agent can be the advisor"))?;
-        reg.activity(&format!(
-            "advisorAgent \"{a}\" cannot be the advisor; using {}",
-            first.label()
-        ));
-        agent = Some(first.id().to_string());
+            .filter(|id| reg.adapter(id).is_some_and(|x| x.caps().advisor))
+            .collect();
+        if let Some(a) = &agent
+            && !reg.adapter(a).is_some_and(|x| x.caps().advisor)
+        {
+            // The config names an unknown agent, or one that cannot be the advisor. Use the first one that can, and that is installed.
+            let first = installed_or(None, &capable, &|id| reg.installed(id))
+                .or_else(|| capable.first().map(|s| s.to_string()))
+                .ok_or_else(|| anyhow!("no agent can be the advisor"))?;
+            reg.activity(&format!(
+                "advisorAgent \"{a}\" cannot be the advisor; using {}",
+                reg.adapter(&first).map(|x| x.label()).unwrap_or(&first)
+            ));
+            agent = Some(first);
+        } else {
+            // The wanted agent is not installed (Claude Code by default). Switch to one that is.
+            let default = agent.clone().unwrap_or_else(|| "claude".into());
+            if let Some(pick) = installed_or(Some(&default), &capable, &|id| reg.installed(id))
+                && pick != default
+            {
+                reg.activity(&format!(
+                    "{} is not installed; using {} as the advisor",
+                    reg.adapter(&default).map(|x| x.label()).unwrap_or("Claude"),
+                    reg.adapter(&pick).map(|x| x.label()).unwrap_or(&pick)
+                ));
+                agent = Some(pick);
+            }
+        }
     }
     match adv {
         None => {

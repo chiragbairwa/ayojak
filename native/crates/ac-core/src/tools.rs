@@ -10,7 +10,7 @@ use std::path::Path;
 use anyhow::Result;
 use serde_json::{Map, Value, json};
 
-use crate::agents::validate_agent;
+use crate::agents::{agent_ids, installed_or, validate_agent};
 use crate::external::{Role as MsgRole, last_messages, transcript_path};
 use crate::repos::list_repos;
 use crate::slug::resolve_name;
@@ -376,7 +376,11 @@ async fn run(
                 return Ok(err(format!("repo not found: {}", tpl(a.get("repo")))));
             }
             let agent = match a.get("agent") {
-                None => reg.config().default_worker_agent,
+                None => installed_or(
+                    reg.config().default_worker_agent.as_deref(),
+                    &agent_ids(),
+                    &|id| reg.installed(id),
+                ),
                 Some(v) => Some(js_string(v)),
             };
             let v = validate_agent(agent.as_deref(), a.get("options"))?;

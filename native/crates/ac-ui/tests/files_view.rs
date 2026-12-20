@@ -103,6 +103,7 @@ fn terminal_doc_links() {
     );
     assert!(doc_links("https://example.com/a.html").is_empty());
     assert_eq!(doc_links("a.md.")[0].1, "a.md");
+    assert_eq!(doc_links("saved out/report.PDF")[0].1, "out/report.PDF");
     assert!(doc_links("nothing here.txt").is_empty());
 }
 
@@ -119,6 +120,10 @@ fn links_of_a_file() {
     assert_eq!(
         resolve_link("a/b.md", "../c.html"),
         Some(LinkTarget::Doc("c.html".into()))
+    );
+    assert_eq!(
+        resolve_link("a/b.md", "c.pdf"),
+        Some(LinkTarget::Doc("a/c.pdf".into()))
     );
     assert_eq!(resolve_link("b.md", "../c.md"), None);
     assert_eq!(resolve_link("b.md", "img.png"), None);
