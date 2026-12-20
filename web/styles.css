@@ -147,6 +147,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 .vrow .vname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vrow .vname small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}
 .vrow .vage{flex:none;font-size:11px;color:var(--muted)}
+.vrow.vmore{justify-content:center;color:var(--muted);font-size:12px}
 #viewer .vmain{display:grid;grid-template-rows:auto 1fr;min-height:0;min-width:0;gap:6px}
 #viewer .vbar{display:flex;align-items:center;gap:8px;min-width:0}
 #viewer .vpath{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

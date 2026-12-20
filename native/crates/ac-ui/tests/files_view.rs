@@ -23,6 +23,22 @@ fn filter_needs_every_word_in_any_order() {
 }
 
 #[test]
+fn a_long_list_is_capped_until_show_all() {
+    let many: Vec<DocFile> = (0..30).map(|i| f(&format!("f{i}.md"), None)).collect();
+    let (shown, hidden) = visible_docs(&many, "", false, None);
+    assert_eq!(shown.len(), LIST_SHOWN);
+    assert_eq!(hidden, 30 - LIST_SHOWN);
+    let (all, none) = visible_docs(&many, "", true, None);
+    assert_eq!(all.len(), 30);
+    assert_eq!(none, 0);
+    // A filter searches every file, and the open file is never hidden.
+    assert_eq!(visible_docs(&many, "f29", false, None).0[0].path, "f29.md");
+    let (kept, rest) = visible_docs(&many, "", false, Some("f29.md"));
+    assert_eq!(kept[0].path, "f29.md");
+    assert_eq!(kept.len() + rest, 30);
+}
+
+#[test]
 fn sort_is_newest_first() {
     let mut l = vec![f("a", Some(1)), f("b", None), f("c", Some(9))];
     sort_newest(&mut l);

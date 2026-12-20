@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { docLinks, docUrl, relInside, safeRel } from '../src/docpath';
 import { docResponse, listLocalDocs, markdownPage, readLocalDoc, VIEW_HEADERS } from '../src/viewer';
-import { age, filterDocs } from '../web/viewer';
+import { age, filterDocs, LIST_SHOWN, visibleDocs } from '../web/viewer';
 
 describe('safeRel', () => {
   test('a normal path stays, "." parts and doubled slashes go', () => {
@@ -68,6 +68,25 @@ describe('filterDocs and age', () => {
     expect(age(now - 5 * 60000, now)).toBe('5 min');
     expect(age(now - 3 * 3600000, now)).toBe('3 h');
     expect(age(now - 5 * 86400000, now)).toBe('5 d');
+  });
+});
+
+describe('visibleDocs', () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ path: `f${i}.md` }));
+  test('a long list shows the newest files until Show all', () => {
+    expect(visibleDocs(many, '', false).shown).toHaveLength(LIST_SHOWN);
+    expect(visibleDocs(many, '', false).hidden).toBe(30 - LIST_SHOWN);
+    expect(visibleDocs(many, '', true).shown).toHaveLength(30);
+    expect(visibleDocs(many, '', true).hidden).toBe(0);
+  });
+  test('a filter searches every file, and the open file is always shown', () => {
+    expect(visibleDocs(many, 'f29', false).shown.map(f => f.path)).toEqual(['f29.md']);
+    const keep = visibleDocs(many, '', false, 'f29.md');
+    expect(keep.shown[0]!.path).toBe('f29.md');
+    expect(keep.shown.length + keep.hidden).toBe(30);
+  });
+  test('a short list is not capped', () => {
+    expect(visibleDocs(many.slice(0, 3), '', false)).toEqual({ shown: many.slice(0, 3), hidden: 0 });
   });
 });
 

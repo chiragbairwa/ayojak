@@ -17,6 +17,20 @@ export function filterDocs<T extends { path: string }>(files: T[], q: string): T
   return words.length ? files.filter(f => { const p = f.path.toLowerCase(); return words.every(w => p.includes(w)); }) : files;
 }
 
+/** How many files the list shows before "Show all". */
+export const LIST_SHOWN = 20;
+
+/** The files to show: every match of the filter, or the newest LIST_SHOWN when the list is long
+ *  and no filter is set. The open file is always in the list. `hidden` is the rest. */
+export function visibleDocs<T extends { path: string }>(files: T[], q: string, all: boolean, keep?: string | null): { shown: T[]; hidden: number } {
+  const matches = filterDocs(files, q);
+  if (all || q.trim() || matches.length <= LIST_SHOWN) return { shown: matches, hidden: 0 };
+  const shown = matches.slice(0, LIST_SHOWN);
+  const k = keep ? matches.find(f => f.path === keep) : undefined;
+  if (k && !shown.includes(k)) shown.unshift(k);
+  return { shown, hidden: matches.length - shown.length };
+}
+
 /** "5 min", "3 h", "2 d" since a time. */
 export function age(t: number | undefined, now = Date.now()): string {
   if (!t) return '';
@@ -31,6 +45,7 @@ export class DocViewer {
   private current: string | null = null;
   private source = false;
   private q = '';
+  private all = false;
   private onClose: () => void;
 
   constructor(parent: HTMLElement, private esc: (s: unknown) => string, opts: { onClose?: () => void } = {}) {
@@ -59,6 +74,7 @@ export class DocViewer {
       const b = (e.target as HTMLElement).closest('button') as HTMLElement | null;
       if (!b) return;
       if (b.dataset.doc !== undefined) this.show(b.dataset.doc);
+      else if (b.dataset.act === 'all') { this.all = true; this.renderList(); }
       else if (b.dataset.act === 'reload') void this.load();
       else if (b.dataset.act === 'rendered') { this.source = false; this.show(this.current); }
       else if (b.dataset.act === 'source') { this.source = true; this.show(this.current); }
@@ -78,7 +94,7 @@ export class DocViewer {
     const same = this.worker?.id === w.id && this.list;
     this.worker = w;
     this.el.hidden = false;
-    if (!same) { this.current = null; this.source = false; this.list = null; this.renderList(); this.show(null); }
+    if (!same) { this.current = null; this.source = false; this.all = false; this.list = null; this.renderList(); this.show(null); }
     if (rel) this.show(rel);
     await this.load();
     if (!rel && !this.current) (this.el.querySelector('.vq') as HTMLInputElement).focus();
@@ -115,7 +131,7 @@ export class DocViewer {
     const l = this.list;
     if (!l) return;
     if (l.error) { box.innerHTML = `<div class="empty">Cannot read the folder (${this.esc(l.error)}).</div>`; return; }
-    const shown = filterDocs(l.files, this.q);
+    const { shown, hidden } = visibleDocs(l.files, this.q, this.all, this.current);
     box.innerHTML = !l.files.length ? '<div class="empty">No Markdown or HTML files in this folder.</div>'
       : !shown.length ? '<div class="empty">No file matches the filter.</div>'
       : shown.map(f => {
@@ -124,7 +140,9 @@ export class DocViewer {
         return `<button class="vrow${f.path === this.current ? ' on' : ''}" data-doc="${this.esc(f.path)}" title="${this.esc(f.path)}">`
           + `<span class="vic">${isMarkdown(f.path) ? 'MD' : 'HTML'}</span><span class="vname">${this.esc(name)}<small>${this.esc(dir)}</small></span>`
           + `<span class="vage">${age(f.mtime)}</span></button>`;
-      }).join('') + (l.truncated ? '<div class="empty">The list shows the first 1000 files. Use the filter.</div>' : '');
+      }).join('')
+        + (hidden ? `<button class="vrow vmore" data-act="all">Show all ${shown.length + hidden} files</button>` : '')
+        + (l.truncated ? '<div class="empty">The list shows the first 1000 files. Use the filter.</div>' : '');
   }
 
   private show(rel: string | null) {

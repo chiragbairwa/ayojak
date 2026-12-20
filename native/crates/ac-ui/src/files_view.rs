@@ -95,6 +95,31 @@ pub fn filter_docs(files: &[DocFile], q: &str) -> Vec<DocFile> {
         .collect()
 }
 
+/// How many files the list shows before "Show all".
+pub const LIST_SHOWN: usize = 20;
+
+/// The files to show: every match of the filter, or the newest `LIST_SHOWN` when the list is
+/// long and no filter is set. The open file is always shown. `hidden` is the rest.
+pub fn visible_docs(
+    files: &[DocFile],
+    q: &str,
+    all: bool,
+    keep: Option<&str>,
+) -> (Vec<DocFile>, usize) {
+    let matches = filter_docs(files, q);
+    if all || !q.trim().is_empty() || matches.len() <= LIST_SHOWN {
+        return (matches, 0);
+    }
+    let mut shown: Vec<DocFile> = matches[..LIST_SHOWN].to_vec();
+    if let Some(k) = keep.and_then(|k| matches.iter().find(|f| f.path == k))
+        && !shown.iter().any(|f| f.path == k.path)
+    {
+        shown.insert(0, k.clone());
+    }
+    let hidden = matches.len() - shown.len();
+    (shown, hidden)
+}
+
 /// "5 min", "3 h", "2 d" since a time. Empty when there is no time.
 pub fn age(t: Option<i64>, now: i64) -> String {
     let t = match t {
@@ -640,6 +665,8 @@ pub struct FilesView {
     list: Option<DocList>,
     list_error: Option<String>,
     loading: bool,
+    /// True after "Show all": the list is not capped.
+    show_all: bool,
     current: Option<String>,
     source: bool,
     content: Content,
@@ -670,6 +697,7 @@ impl FilesView {
             list: None,
             list_error: None,
             loading: false,
+            show_all: false,
             current: None,
             source: false,
             content: Content::Empty,
@@ -697,6 +725,7 @@ impl FilesView {
         if !same {
             self.current = None;
             self.source = false;
+            self.show_all = false;
             self.list = None;
             self.content = Content::Empty;
         }
@@ -1128,7 +1157,8 @@ impl gpui::Render for FilesView {
                 l.error.clone().unwrap_or_default()
             ))),
             (Some(l), _) => {
-                let shown = filter_docs(&l.files, &q);
+                let (shown, hidden) =
+                    visible_docs(&l.files, &q, self.show_all, self.current.as_deref());
                 if l.files.is_empty() {
                     rows.push(note("No Markdown or HTML files in this folder.".into()));
                 } else if shown.is_empty() {
@@ -1188,6 +1218,25 @@ impl gpui::Render for FilesView {
                         r = r.bg(t.line);
                     }
                     rows.push(r.into_any_element());
+                }
+                if hidden > 0 {
+                    rows.push(
+                        div()
+                            .id("vmore")
+                            .mx_2()
+                            .my_1()
+                            .py_1()
+                            .rounded(px(6.))
+                            .cursor_pointer()
+                            .text_size(px(13.))
+                            .text_color(t.muted)
+                            .child(format!("Show all {} files", shown.len() + hidden))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.show_all = true;
+                                cx.notify();
+                            }))
+                            .into_any_element(),
+                    );
                 }
                 if l.truncated {
                     rows.push(note(
