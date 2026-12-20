@@ -43,8 +43,7 @@ jobs:
       matrix:
         include:
           - { name: linux-x64, os: ubuntu-24.04, exe: ayojak-desktop }
-          - { name: macos-arm64, os: macos-15, exe: ayojak-desktop, cli: darwin-arm64, arch: arm64 }
-          - { name: darwin-x64, os: macos-15-intel, cli: darwin-x64, arch: x86_64 }
+          - { name: macos-arm64, os: macos-15, exe: ayojak-desktop }
           - { name: windows-x64, os: windows-2025, exe: ayojak-desktop.exe }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -94,23 +93,6 @@ jobs:
           mkdir -p out
           cp "$packages/ayojak_${version}_amd64.deb" \
             "$packages/Ayojak-${version}-x86_64.AppImage" out/
-      - name: Build and verify the Darwin CLI archive
-        if: matrix.cli != ''
-        env:
-          CLI_PLATFORM: ${{ matrix.cli }}
-          CLI_ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-          cargo build -p ac-cli --bin ayojak --release --locked
-          mkdir -p out
-          archive="out/ayojak-${TAG#native-v}-$CLI_PLATFORM.tar.gz"
-          tar -czf "$archive" -C target/release ayojak
-          unpacked="$(mktemp -d)"
-          trap 'rm -rf "$unpacked"' EXIT
-          tar -xzf "$archive" -C "$unpacked"
-          [ "$(lipo -archs "$unpacked/ayojak")" = "$CLI_ARCH" ]
-          help="$("$unpacked/ayojak" --help)"
-          grep -q '^Usage:' <<< "$help"
       - name: Build and verify the arm64 DMG
         if: matrix.name == 'macos-arm64'
         run: |
