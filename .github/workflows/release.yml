@@ -1,7 +1,7 @@
 # Builds the native Ayojak app (Rust + GPUI) and the Rust CLI, and attaches them to a GitHub release.
 #
 # - This workflow is separate from electron-release.yml (the Bun/Electrobun app).
-#   It starts only on tags such as native-v0.1.0. The tags v* never start it.
+#   It starts only on tags such as v1.3.0. The tags electron-v* never start it.
 # - The release is the "latest" release: releases/latest points to the native app.
 #   electron-release.yml never sets "latest".
 # - The release text is native/release-notes/<tag>.md. The workflow stops when that file is missing.
@@ -9,11 +9,11 @@ name: release
 
 on:
   push:
-    tags: ["native-v*"]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to update, for example native-v0.1.0"
+        description: "Existing tag to update, for example v1.3.0"
         required: true
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           test -s "native/release-notes/$TAG.md" || { echo "::error::native/release-notes/$TAG.md is missing"; exit 1; }
           v=$(sed -n 's/^version = "\(.*\)"/\1/p' native/Cargo.toml | head -1)
-          [ "native-v$v" = "$TAG" ] || { echo "::error::native/Cargo.toml version $v does not match $TAG"; exit 1; }
+          [ "v$v" = "$TAG" ] || { echo "::error::native/Cargo.toml version $v does not match $TAG"; exit 1; }
 
   build:
     needs: check
@@ -88,7 +88,7 @@ jobs:
           chmod +x "$tool"
           python3 scripts/verify-icons.py
           packages="$RUNNER_TEMP/linux-packages"
-          version="${TAG#native-v}"
+          version="${TAG#v}"
           APPIMAGETOOL="$tool" scripts/verify-linux-packages.sh \
             target/release/ayojak-desktop "$version" "$packages"
           mkdir -p out
@@ -104,7 +104,7 @@ jobs:
           cargo build -p ac-cli --bin ayojak --release --locked
           ext=""; [[ "$CLI_PLATFORM" == windows-* ]] && ext=".exe"
           mkdir -p out
-          archive="out/ayojak-${TAG#native-v}-$CLI_PLATFORM.tar.gz"
+          archive="out/ayojak-${TAG#v}-$CLI_PLATFORM.tar.gz"
           tar -czf "$archive" -C target/release "ayojak$ext"
           unpacked="$(mktemp -d)"
           trap 'rm -rf "$unpacked"' EXIT
@@ -119,13 +119,13 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/verify-icons.py
-          scripts/package-macos.sh target/release/ayojak-desktop "${TAG#native-v}" out
+          scripts/package-macos.sh target/release/ayojak-desktop "${TAG#v}" out
       - name: Build and verify the Windows MSI
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           ./scripts/package-windows.ps1 -Binary target/release/ayojak-desktop.exe `
-            -Version ($env:TAG -replace '^native-v', '') -OutDir out
+            -Version ($env:TAG -replace '^v', '') -OutDir out
       - name: Package the combined executable
         if: matrix.exe != ''
         env:
@@ -134,7 +134,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          name="ayojak-desktop-${TAG#native-v}-$PLATFORM"
+          name="ayojak-desktop-${TAG#v}-$PLATFORM"
           if [[ "$EXE" == *.exe ]]; then
             cp "target/release/$EXE" "out/$name.exe"
           else

@@ -32,6 +32,8 @@ In the pull request, describe the behavior change and report the checks you ran.
 
 Do these steps for each fix or feature. You do not need to ask first.
 
+There are two release lines. The native app (Rust + GPUI) uses plain `vX.Y.Z` tags. The Bun/Electrobun app uses `electron-vX.Y.Z` tags.
+
 ### 1. Make a branch before the first code change
 
 - A feature: `feat/<short-name>`. A fix: `fix/<short-name>`.
@@ -63,12 +65,12 @@ The desktop app has its own version (`desktop/package.json` and `desktop/electro
 ### 4. Commit the version step
 
 - Make the version step the last commit on the branch, after the tests pass.
-- Commit message: `chore: release vX.Y.Z`.
+- Commit message: `chore(electron): release electron-vX.Y.Z`.
 
 ### 5. Tag the version commit
 
-- Make an annotated tag on that commit: `git tag -a vX.Y.Z -m "vX.Y.Z: <one-line summary>"`.
-- The tag name is the new app version with a `v` prefix.
+- Make an annotated tag on that commit: `git tag -a electron-vX.Y.Z -m "electron-vX.Y.Z: <one-line summary>"`.
+- The tag name is `electron-v` plus the new Bun app version. The native app uses the plain `vX.Y.Z` tags (see below).
 - If the tag exists already, stop and tell the user. Do not move or delete a tag.
 
 ### 6. Before you finish
@@ -93,10 +95,10 @@ The native app merged into `main` on 2026-12-08 (v1.0.0). It is the main app for
 
 - Branch: from `main`, as for the TypeScript app. Merging into `main` still needs the user's OK.
 - Version: `native/Cargo.toml` → `[workspace.package] version`. It starts at `0.1.0`. It is independent of `package.json` and `src/mcp.ts`.
-- Do not change the app version (`package.json`, `src/mcp.ts`) or the `v*` tags for native work.
+- The native app (Rust + GPUI) is the main app: its version in `native/Cargo.toml` drives the app and releases under the plain `vX.Y.Z` tags. Do not change the Bun app version (`package.json`, `src/mcp.ts`) for native work; the Bun app releases under the `electron-v*` tags.
 - Version step: the same MINOR/PATCH rule as above, on the native version.
-- Commit: `chore(native): release native-vX.Y.Z`. Tag: `git tag -a native-vX.Y.Z -m "native-vX.Y.Z: <summary>"`.
-- Release notes: `native/release-notes/native-vX.Y.Z.md`.
-- Release workflow: `.github/workflows/release.yml` (the native app). It runs only on `native-v*` tags and makes the "latest" release. `electron-release.yml` (the Bun/Electrobun app, `v*` tags) never sets "latest".
+- Commit: `chore(native): release vX.Y.Z`. Tag: `git tag -a vX.Y.Z -m "vX.Y.Z: <summary>"`.
+- Release notes: `native/release-notes/vX.Y.Z.md`.
+- Release workflow: `.github/workflows/release.yml` (the native app). It runs only on `v*` tags and makes the "latest" release. `electron-release.yml` (the Bun/Electrobun app, `electron-v*` tags) never sets "latest".
 - Checks before a native commit, in `native/`: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`. One heavy job at a time.
 - Live client tests: `AC_TEST_LIVE=1 cargo test -p ac-client -- --ignored`. They use a private tmux socket and never touch the real sessions.

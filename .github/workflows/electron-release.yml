@@ -1,6 +1,6 @@
 # Builds Ayojak for Linux, macOS and Windows and attaches the files to a GitHub Release.
 #
-# - Push a tag such as v0.4.0: the workflow builds that tag and makes its release.
+# - Push a tag such as electron-v0.4.0: the workflow builds that tag and makes its release.
 # - Run workflow (manual start) with a tag: the workflow builds that tag and
 #   updates the release of that existing tag. The tag does not move.
 #
@@ -9,11 +9,11 @@ name: electron-release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["electron-v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to update, for example v0.3.0"
+        description: "Existing tag to update, for example electron-v0.3.0"
         required: true
 
 permissions:
@@ -109,7 +109,7 @@ jobs:
         with:
           node-version: lts/*
       - name: Set the version
-        run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+        run: echo "VERSION=${TAG#electron-v}" >> "$GITHUB_ENV"
       - name: Install the Linux libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev

@@ -162,7 +162,7 @@ Ayojak runs `tmux` by name, so Windows must be able to find it. tmux has no nati
 
 ### The CLI and browser app
 
-The Bun app has its own releases, tagged `v*`: see [all releases](https://github.com/chiragbairwa/agent-console/releases). Download the `ayojak` archive for your system (`ayojak-<platform>-<arch>.tar.gz`, or the `.zip` on Windows), unpack it, and put `ayojak` on your `PATH`. The same releases also include the Electrobun desktop wrapper for Linux, macOS and Windows. To build it yourself, see [Build from source](#build-from-source).
+The Bun app has its own releases, tagged `electron-v*`: see [all releases](https://github.com/chiragbairwa/agent-console/releases). Download the `ayojak` archive for your system (`ayojak-<platform>-<arch>.tar.gz`, or the `.zip` on Windows), unpack it, and put `ayojak` on your `PATH`. The same releases also include the Electrobun desktop wrapper for Linux, macOS and Windows. To build it yourself, see [Build from source](#build-from-source).
 
 ### Check a download
 
