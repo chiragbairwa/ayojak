@@ -1,4 +1,4 @@
-# Builds the native Ayojak app (Rust + GPUI) and attaches it to a GitHub release.
+# Builds the native Ayojak app (Rust + GPUI) and the Rust CLI, and attaches them to a GitHub release.
 #
 # - This workflow is separate from electron-release.yml (the Bun/Electrobun app).
 #   It starts only on tags such as native-v0.1.0. The tags v* never start it.
@@ -42,9 +42,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-x64, os: ubuntu-24.04, exe: ayojak-desktop }
-          - { name: macos-arm64, os: macos-15, exe: ayojak-desktop }
-          - { name: windows-x64, os: windows-2025, exe: ayojak-desktop.exe }
+          - { name: linux-x64, os: ubuntu-24.04, exe: ayojak-desktop, cli: linux-x64 }
+          - { name: macos-arm64, os: macos-15, exe: ayojak-desktop, cli: darwin-arm64, arch: arm64 }
+          - { name: darwin-x64, os: macos-15-intel, cli: darwin-x64, arch: x86_64 }
+          - { name: windows-x64, os: windows-2025, exe: ayojak-desktop.exe, cli: windows-x64 }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -93,6 +94,26 @@ jobs:
           mkdir -p out
           cp "$packages/ayojak_${version}_amd64.deb" \
             "$packages/Ayojak-${version}-x86_64.AppImage" out/
+      - name: Build and verify the Rust CLI
+        if: matrix.cli != ''
+        env:
+          CLI_PLATFORM: ${{ matrix.cli }}
+          CLI_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          cargo build -p ac-cli --bin ayojak --release --locked
+          ext=""; [[ "$CLI_PLATFORM" == windows-* ]] && ext=".exe"
+          mkdir -p out
+          archive="out/ayojak-${TAG#native-v}-$CLI_PLATFORM.tar.gz"
+          tar -czf "$archive" -C target/release "ayojak$ext"
+          unpacked="$(mktemp -d)"
+          trap 'rm -rf "$unpacked"' EXIT
+          tar -xzf "$archive" -C "$unpacked"
+          if [ -n "$CLI_ARCH" ]; then
+            [ "$(lipo -archs "$unpacked/ayojak")" = "$CLI_ARCH" ]
+          fi
+          help="$("$unpacked/ayojak$ext" --help)"
+          grep -q '^Usage:' <<< "$help"
       - name: Build and verify the arm64 DMG
         if: matrix.name == 'macos-arm64'
         run: |
