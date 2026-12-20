@@ -1,19 +1,19 @@
-# Builds Ayojak for Linux, macOS and Windows and attaches the files to a GitHub Release.
+# Builds the native Ayojak app (Rust + GPUI) and attaches it to a GitHub release.
 #
-# - Push a tag such as v0.4.0: the workflow builds that tag and makes its release.
-# - Run workflow (manual start) with a tag: the workflow builds the default branch and
-#   updates the release of that existing tag. The tag does not move.
-#
-# The release text is release-notes/<tag>.md. The workflow stops when that file is missing.
+# - This workflow is separate from electron-release.yml (the Bun/Electrobun app).
+#   It starts only on tags such as native-v0.1.0. The tags v* never start it.
+# - The release is the "latest" release: releases/latest points to the native app.
+#   electron-release.yml never sets "latest".
+# - The release text is native/release-notes/<tag>.md. The workflow stops when that file is missing.
 name: release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["native-v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to update, for example v0.3.0"
+        description: "Existing tag to update, for example native-v0.1.0"
         required: true
 
 permissions:
@@ -21,179 +21,157 @@ permissions:
 
 env:
   TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-  ELECTROBUN: electrobun@2.0.7
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Check the release notes
-        run: |
-          test -s "release-notes/$TAG.md" || { echo "::error::release-notes/$TAG.md is missing"; exit 1; }
-      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-      - run: sudo apt-get update && sudo apt-get install -y tmux
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun test
-
-  # One Linux runner cross-compiles the CLI for all targets.
-  cli:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-      - run: bun install --frozen-lockfile
-      - name: Build the CLI for each target
+          ref: ${{ env.TAG }}
+      - name: Check the release notes and the version
         run: |
           set -euo pipefail
-          mkdir -p out
-          for t in linux-x64 linux-arm64 darwin-x64 darwin-arm64 windows-x64; do
-            ext=""; [ "$t" = windows-x64 ] && ext=".exe"
-            mkdir -p "build/$t"
-            bun build src/cli.ts --compile --minify --sourcemap=linked \
-              --target="bun-$t" --outfile="build/$t/ayojak$ext"
-            if [ "$t" = windows-x64 ]; then
-              (cd "build/$t" && zip -q "../../out/ayojak-$t.zip" "ayojak$ext")
-            else
-              tar -czf "out/ayojak-$t.tar.gz" -C "build/$t" ayojak
-            fi
-          done
-          ls -l out
-      - uses: actions/upload-artifact@v7
-        with:
-          name: cli
-          path: out/*
-          if-no-files-found: error
-      # The Linux packages need the Linux CLI binary.
-      - uses: actions/upload-artifact@v7
-        with:
-          name: cli-linux-x64-bin
-          path: build/linux-x64/ayojak
-          if-no-files-found: error
+          test -s "native/release-notes/$TAG.md" || { echo "::error::native/release-notes/$TAG.md is missing"; exit 1; }
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' native/Cargo.toml | head -1)
+          [ "native-v$v" = "$TAG" ] || { echo "::error::native/Cargo.toml version $v does not match $TAG"; exit 1; }
 
-  # The desktop app (Electrobun) needs a native runner for each OS.
-  desktop:
-    needs: cli
+  build:
+    needs: check
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            name: linux
-          - os: macos-latest
-            name: macos
-          - os: windows-latest
-            name: windows
+          - { name: linux-x64, os: ubuntu-24.04, exe: ayojak-desktop }
+          - { name: macos-arm64, os: macos-15, exe: ayojak-desktop, cli: darwin-arm64, arch: arm64 }
+          - { name: darwin-x64, os: macos-15-intel, cli: darwin-x64, arch: x86_64 }
+          - { name: windows-x64, os: windows-2025, exe: ayojak-desktop.exe }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
+        working-directory: native
     steps:
       - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-      - name: Set the version
-        run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
-      - name: Install the Linux libraries
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev
-      - name: Make the macOS icon
-        if: runner.os == 'macOS'
-        working-directory: desktop
-        run: sh scripts/mac-iconset.sh
-      - name: Build the desktop app
-        working-directory: desktop
-        run: |
-          npx -y "$ELECTROBUN" build --env=stable
-          ls -lR artifacts
-
-      - uses: actions/download-artifact@v8
-        if: runner.os == 'Linux'
-        with:
-          name: cli-linux-x64-bin
-          path: ${{ runner.temp }}/cli
-      - name: Package for Linux (.deb, AppImage)
+          ref: ${{ env.TAG }}
+      - name: Linux packages for GPUI
         if: runner.os == 'Linux'
         run: |
-          set -euo pipefail
-          gh release download continuous --repo AppImage/appimagetool --pattern 'appimagetool-x86_64.AppImage' --dir "$RUNNER_TEMP"
-          chmod +x "$RUNNER_TEMP/appimagetool-x86_64.AppImage" "$RUNNER_TEMP/cli/ayojak"
-          # No FUSE on the runner: the AppImage tool unpacks itself and runs.
-          APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL="$RUNNER_TEMP/appimagetool-x86_64.AppImage" \
-            scripts/package-linux.sh "$VERSION" "$RUNNER_TEMP/cli/ayojak" \
-            desktop/artifacts/stable-linux-x64-Ayojak.tar.zst out
+          sudo apt-get update
+          sudo apt-get install -y clang libxkbcommon-x11-dev libx11-xcb-dev libvulkan-dev \
+            libwayland-dev libfontconfig-dev libfreetype-dev libssl-dev libzstd-dev libasound2-dev \
+            libgtk-3-dev libayatana-appindicator3-1 tmux
+      # Install the toolchain that native/rust-toolchain.toml pins.
+      - run: rustup toolchain install
+      - if: matrix.exe != ''
+        run: cargo test --workspace --locked
+      - if: matrix.exe != ''
+        run: cargo build -p ac-ui --bin ayojak-desktop --release --locked
+      - name: Check the combined binary's CLI entry point
+        if: matrix.exe != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-
-      - name: Package for macOS
-        if: runner.os == 'macOS'
+          EXE: ${{ matrix.exe }}
         run: |
           set -euo pipefail
+          help="$(env -u DISPLAY -u WAYLAND_DISPLAY "target/release/$EXE" --help)"
+          grep -q '^Usage:' <<< "$help"
+      - name: Build and verify the Linux deb and AppImage
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          tool="$RUNNER_TEMP/appimagetool"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage \
+            --output "$tool"
+          printf 'ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  %s\n' "$tool" | sha256sum --check --strict
+          chmod +x "$tool"
+          python3 scripts/verify-icons.py
+          packages="$RUNNER_TEMP/linux-packages"
+          version="${TAG#native-v}"
+          APPIMAGETOOL="$tool" scripts/verify-linux-packages.sh \
+            target/release/ayojak-desktop "$version" "$packages"
           mkdir -p out
-          dmg=$(ls desktop/artifacts/*.dmg 2>/dev/null | head -1 || true)
-          if [ -n "$dmg" ]; then
-            cp "$dmg" "out/Ayojak-$VERSION-macos-arm64.dmg"
-          else
-            app=$(find desktop/build -maxdepth 3 -name '*.app' -type d | head -1)
-            [ -n "$app" ] || { echo "::error::no .dmg and no .app found"; exit 1; }
-            ditto -c -k --keepParent "$app" "out/Ayojak-$VERSION-macos-arm64.zip"
-          fi
-
-      - name: Package for Windows
+          cp "$packages/ayojak_${version}_amd64.deb" \
+            "$packages/Ayojak-${version}-x86_64.AppImage" out/
+      - name: Build and verify the Darwin CLI archive
+        if: matrix.cli != ''
+        env:
+          CLI_PLATFORM: ${{ matrix.cli }}
+          CLI_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          cargo build -p ac-cli --bin ayojak --release --locked
+          mkdir -p out
+          archive="out/ayojak-${TAG#native-v}-$CLI_PLATFORM.tar.gz"
+          tar -czf "$archive" -C target/release ayojak
+          unpacked="$(mktemp -d)"
+          trap 'rm -rf "$unpacked"' EXIT
+          tar -xzf "$archive" -C "$unpacked"
+          [ "$(lipo -archs "$unpacked/ayojak")" = "$CLI_ARCH" ]
+          help="$("$unpacked/ayojak" --help)"
+          grep -q '^Usage:' <<< "$help"
+      - name: Build and verify the arm64 DMG
+        if: matrix.name == 'macos-arm64'
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-icons.py
+          scripts/package-macos.sh target/release/ayojak-desktop "${TAG#native-v}" out
+      - name: Build and verify the Windows MSI
         if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/package-windows.ps1 -Binary target/release/ayojak-desktop.exe `
+            -Version ($env:TAG -replace '^native-v', '') -OutDir out
+      - name: Package the combined executable
+        if: matrix.exe != ''
+        env:
+          EXE: ${{ matrix.exe }}
+          PLATFORM: ${{ matrix.name }}
         run: |
           set -euo pipefail
           mkdir -p out
-          n=0
-          for f in desktop/artifacts/*Setup*; do
-            [ -e "$f" ] || continue
-            ext="${f##*Setup}"
-            cp "$f" "out/Ayojak-$VERSION-windows-x64-Setup$ext"; n=$((n+1))
-          done
-          [ "$n" -gt 0 ] || { echo "::error::no Setup file in desktop/artifacts"; exit 1; }
-
-      - run: ls -l out
+          name="ayojak-desktop-${TAG#native-v}-$PLATFORM"
+          if [[ "$EXE" == *.exe ]]; then
+            cp "target/release/$EXE" "out/$name.exe"
+          else
+            tar -czf "out/$name.tar.gz" -C target/release "$EXE"
+          fi
+          ls -l out
       - uses: actions/upload-artifact@v7
         with:
-          name: desktop-${{ matrix.name }}
-          path: out/*
+          name: native-${{ matrix.name }}
+          path: native/out/*
           if-no-files-found: error
 
   release:
-    needs: [test, cli, desktop]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/download-artifact@v8
         with:
-          name: cli
-          path: dist
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: desktop-*
+          pattern: native-*
           path: dist
           merge-multiple: true
       - name: Make SHA256SUMS
-        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+        run: |
+          set -euo pipefail
+          cd dist
+          LC_ALL=C sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+          sha256sum --check --strict SHA256SUMS
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.TAG }}
-          name: Ayojak ${{ env.TAG }}
-          body_path: release-notes/${{ env.TAG }}.md
+          name: Ayojak native ${{ env.TAG }}
+          body_path: native/release-notes/${{ env.TAG }}.md
           files: dist/*
           overwrite_files: true
           fail_on_unmatched_files: true
-          # The native app (native-release.yml) is the latest release. This release never is.
-          make_latest: false
+          prerelease: false
+          make_latest: true

@@ -97,7 +97,6 @@ The native app merged into `main` on 2026-12-08 (v1.0.0). It is the main app for
 - Version step: the same MINOR/PATCH rule as above, on the native version.
 - Commit: `chore(native): release native-vX.Y.Z`. Tag: `git tag -a native-vX.Y.Z -m "native-vX.Y.Z: <summary>"`.
 - Release notes: `native/release-notes/native-vX.Y.Z.md`.
-- Release workflow: `.github/workflows/native-release.yml`. It runs only on `native-v*` tags and makes the "latest" release. `release.yml` (the Bun app, `v*` tags) never sets "latest".
-- CI: `.github/workflows/native.yml` runs for `main` and for pull requests into `main`.
+- Release workflow: `.github/workflows/release.yml` (the native app). It runs only on `native-v*` tags and makes the "latest" release. `electron-release.yml` (the Bun/Electrobun app, `v*` tags) never sets "latest".
 - Checks before a native commit, in `native/`: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`. One heavy job at a time.
 - Live client tests: `AC_TEST_LIVE=1 cargo test -p ac-client -- --ignored`. They use a private tmux socket and never touch the real sessions.
