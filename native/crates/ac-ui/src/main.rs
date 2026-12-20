@@ -31,49 +31,47 @@ async fn start_if_needed() -> Result<Option<RunningConsole>, String> {
     start_console().await.map(Some).map_err(|e| e.to_string())
 }
 
-fn open_window(cx: &mut App, app: &Entity<ConsoleApp>) -> Option<WindowHandle<ConsoleApp>> {
+fn open_window(cx: &mut App, app: &Entity<ConsoleApp>) {
     let f = shell::load_frame(&shell::frame_file());
     let bounds = Bounds::new(point(px(f.x), px(f.y)), size(px(f.width), px(f.height)));
     let app = app.clone();
-    let w = cx
-        .open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                titlebar: Some(gpui::TitlebarOptions {
-                    title: Some("Ayojak".into()),
-                    ..Default::default()
-                }),
-                // On Linux the app draws its own frame, title bar and window buttons (GNOME on
-                // Wayland draws none). GPUI keeps the desktop frame when it cannot draw one, for
-                // example on X11 with no compositor.
-                #[cfg(target_os = "linux")]
-                window_decorations: Some(gpui::WindowDecorations::Client),
-                // Match ayojak.desktop and let GPUI request activation on Wayland.
-                #[cfg(target_os = "linux")]
-                app_id: Some("ayojak".into()),
+    cx.open_window(
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(gpui::TitlebarOptions {
+                title: Some("Ayojak".into()),
                 ..Default::default()
-            },
-            move |window, cx| {
-                app.focus_handle(cx).focus(window, cx);
-                app.update(cx, |app, cx| {
-                    app.set_streams_visible(window.is_visible(), cx)
-                });
-                let weak = app.downgrade();
-                window
-                    .observe_window_visibility(move |_, window, cx| {
-                        if let Some(app) = weak.upgrade() {
-                            app.update(cx, |app, cx| {
-                                app.set_streams_visible(window.is_visible(), cx)
-                            });
-                        }
-                    })
-                    .detach();
-                app
-            },
-        )
-        .ok()?;
+            }),
+            // On Linux the app draws its own frame, title bar and window buttons (GNOME on
+            // Wayland draws none). GPUI keeps the desktop frame when it cannot draw one, for
+            // example on X11 with no compositor.
+            #[cfg(target_os = "linux")]
+            window_decorations: Some(gpui::WindowDecorations::Client),
+            // Match ayojak.desktop and let GPUI request activation on Wayland.
+            #[cfg(target_os = "linux")]
+            app_id: Some("ayojak".into()),
+            ..Default::default()
+        },
+        move |window, cx| {
+            app.focus_handle(cx).focus(window, cx);
+            app.update(cx, |app, cx| {
+                app.set_streams_visible(window.is_visible(), cx)
+            });
+            let weak = app.downgrade();
+            window
+                .observe_window_visibility(move |_, window, cx| {
+                    if let Some(app) = weak.upgrade() {
+                        app.update(cx, |app, cx| {
+                            app.set_streams_visible(window.is_visible(), cx)
+                        });
+                    }
+                })
+                .detach();
+            app
+        },
+    )
+    .detach_and_log_err(cx);
     cx.activate(true);
-    Some(w)
 }
 
 fn save_frame(window: &WindowHandle<ConsoleApp>, cx: &mut AsyncApp) {
