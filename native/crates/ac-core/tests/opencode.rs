@@ -4,6 +4,7 @@ mod agents_support;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use ac_core::agents::opencode::{OPENCODE_EVENTS, Opencode, PLUGIN_JS, major_of};
 use ac_core::agents::types::{AgentAdapter, GuardDecision, HookEvent, LaunchInput};
@@ -15,7 +16,10 @@ use serde_json::{Value, json};
 const SAMPLE_PROMPT: &str = "You are the advisor.\n- Some workers are linked. To message one, use your built-in SendMessage tool.\nUse send_to_worker for the others.\n\nSendMessage last line";
 
 fn worker(role: Role) -> Worker {
-    let mut w = base_worker("oc", role);
+    // Each input gets its own session folder, so the tests can run in parallel.
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let id = format!("oc{}", NEXT.fetch_add(1, Ordering::Relaxed));
+    let mut w = base_worker(&id, role);
     w.name = "Oc".into();
     w.cwd = "/r/x".into();
     w.repo = "x".into();
@@ -51,8 +55,8 @@ fn config(i: &LaunchInput) -> Value {
     serde_json::from_str(&std::fs::read_to_string(&l.env["OPENCODE_CONFIG"]).unwrap()).unwrap()
 }
 
-fn session_dir() -> PathBuf {
-    config_dir().join("sessions").join("oc")
+fn session_dir(i: &LaunchInput) -> PathBuf {
+    config_dir().join("sessions").join(&i.w.id)
 }
 
 fn tmpl(prompt: &str, mode: Option<&str>) -> Option<Template> {
@@ -70,28 +74,32 @@ fn launch_cmd_starts_with_opencode() {
 
 #[test]
 fn launch_env() {
-    let env = launch(&input()).env;
+    let i = input();
+    let env = launch(&i).env;
     assert_eq!(env["AC_URL"], "http://u");
     assert_eq!(env["AC_TOKEN"], "tok");
-    assert_eq!(env["AC_ID"], "oc");
+    assert_eq!(env["AC_ID"], i.w.id);
     assert_eq!(env["AC_ROLE"], "worker");
     assert_eq!(env["AC_PRETOOL_LIMIT_SEC"], "600");
 }
 
 #[test]
 fn launch_writes_the_plugin_file() {
-    let _ = launch(&input());
+    let i = input();
+    let _ = launch(&i);
     let text =
-        std::fs::read_to_string(session_dir().join("opencode-plugin").join("index.js")).unwrap();
+        std::fs::read_to_string(session_dir(&i).join("opencode-plugin").join("index.js")).unwrap();
     assert_eq!(text, PLUGIN_JS);
-    assert!(text.contains("/hook/PreToolUse"));
+    assert!(text.contains("/hook/"));
+    assert!(text.contains("PreToolUse"));
     assert!(text.contains("id: \"ayojak\""));
     assert!(OPENCODE_EVENTS.contains(&"Stop"));
 }
 
 #[test]
 fn launch_config_mcp_v2_and_v1_shapes() {
-    let c = config(&input());
+    let i = input();
+    let c = config(&i);
     let v2 = &c["mcp"]["servers"]["ayojak"];
     assert_eq!(v2["type"], "remote");
     assert_eq!(v2["url"], "http://u/mcp");
@@ -106,7 +114,7 @@ fn launch_config_mcp_v2_and_v1_shapes() {
     assert_eq!(v1["type"], "remote");
     assert_eq!(v1["url"], "http://u/mcp");
     assert_eq!(v1["enabled"], true);
-    let plugin_dir = session_dir().join("opencode-plugin");
+    let plugin_dir = session_dir(&i).join("opencode-plugin");
     let plugin = plugin_dir.to_string_lossy().replace('\\', "/");
     assert_eq!(c["plugins"], json!([plugin]));
     assert_eq!(c["plugin"], json!([plugin]));
@@ -119,16 +127,18 @@ fn launch_config_mcp_v2_and_v1_shapes() {
 
 #[test]
 fn launch_the_token_is_not_in_the_config_file() {
-    let l = launch(&input());
+    let mut i = input();
+    i.token = "tok-9f3a-secret".into();
+    let l = launch(&i);
     assert_eq!(
         l.env["OPENCODE_CONFIG"],
-        session_dir()
+        session_dir(&i)
             .join("opencode.json")
             .to_string_lossy()
             .replace('\\', "/")
     );
-    let c = serde_json::to_string(&config(&input())).unwrap();
-    assert!(!c.contains("tok"), "{c}");
+    let c = serde_json::to_string(&config(&i)).unwrap();
+    assert!(!c.contains("tok-9f3a-secret"), "{c}");
 }
 
 #[test]
@@ -154,7 +164,7 @@ fn launch_rules_only_for_advisor_and_reviewer() {
     adv.w = worker(Role::Advisor);
     adv.rules = Some("RULES".into());
     let c = config(&adv);
-    let want = session_dir().join("opencode-rules.md");
+    let want = session_dir(&adv).join("opencode-rules.md");
     assert_eq!(
         c["instructions"],
         json!([want.to_string_lossy().replace('\\', "/")])

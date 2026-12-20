@@ -812,7 +812,7 @@ fn spec_texts_and_schemas_are_the_ones_of_mcp_ts() {
     let spawn = adv.iter().find(|s| s.name == "spawn_worker").unwrap();
     assert_eq!(
         spawn.description,
-        "Start a new worker (agent: claude by default, or codex) in a repo (name or path), optionally in a new git worktree branch cut from worktree_base (default: the current branch)."
+        "Start a new worker (agent: claude by default, or codex or opencode) in a repo (name or path), optionally in a new git worktree branch cut from worktree_base (default: the current branch)."
     );
     assert_eq!(spawn.input["required"], json!(["name", "repo"]));
     assert_eq!(
